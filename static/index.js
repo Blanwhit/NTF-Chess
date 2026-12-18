@@ -14,6 +14,8 @@ const modeBtn = document.getElementById( "mode_btn" );
 const altruismLightning = document.getElementById( "lightning" )
 const gameOverSubheading = document.getElementById( "game-over-subheading" )
 const darken_board = document.getElementById( "darken_board" )
+// The site is not always served from the domain root (e.g. on GitHub Pages)
+const basePath = new URL( "../", import.meta.url ).pathname
 var isMultiplayer = window.location.href.includes( "/multiplayer" )
 
 
@@ -55,6 +57,15 @@ function updateGame(data, existingMatch = false, update = false) {
         board.position(fen);
         $status.html(gameDat["game"]["status"]);
         $fen.html(board);
+        showRemoteGameOver(gameDat["game"]["status"]);
+    }
+}
+
+// Shows the game over screen when the game was ended by the other player
+function showRemoteGameOver(status) {
+    if (game.game_over()) { getStatusMessage(altruism_score) }
+    else if (status.includes("won by altruism")) {
+        handleGameOver("a", status.includes("white won") ? "b" : "w", altruism_score)
     }
 }
 
@@ -100,6 +111,7 @@ function onDrop ( source, target )
             ( gameDat[ "game" ][ "status" ].includes("Black to move") && id != gameDat[ "white" ] );
         if ( !isPlayerTurn )
         {
+            game.undo()
             document.body.style.cursor = "default";
             removeGreySquares()
             return "snapback"
@@ -191,15 +203,15 @@ function getStatusMessage(altruism_score)
         status = "Game over, drawn position"
 
         // Handle draw with correct condition
-        if ( game.isStalemate() )
+        if ( game.in_stalemate() )
         {
             handleGameOver( "ds", 0, altruism_score )
         }
-        else if ( game.isInsufficientMaterial() )
+        else if ( game.insufficient_material() )
         {
             handleGameOver( "dim", 0, altruism_score )
         }
-        else if ( game.isThreefoldRepetition() )
+        else if ( game.in_threefold_repetition() )
         {
             handleGameOver( "dr", 0, altruism_score )
         }
@@ -304,7 +316,7 @@ function onMouseoutSquare ( square, piece )
 }
 
 function initializeBoard() {
-    const config = getConfig(gameDat?.game?.board || "start", gameDat?.white == id ? "white" : "black");
+    const config = getConfig(gameDat?.game?.board || "start", !isMultiplayer || gameDat?.white == id ? "white" : "black");
     board = Chessboard("myBoard", config);
     updateStatus();
 }
@@ -361,10 +373,10 @@ modeBtn.onclick = () =>
 {
     // Index into the opposite page
     console.log
-    const newUrl = isMultiplayer ? "/" : "/multiplayer";
+    const newUrl = isMultiplayer ? basePath : basePath + "multiplayer";
     window.location = newUrl;
 };
 
 document.getElementById('login_btn').onclick = function() {
-    window.location.href = "/auth/login"
+    window.location.href = basePath + "auth/login"
 }

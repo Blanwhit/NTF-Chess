@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="../static/img/NTF%20Chess%20Logo.png">
+    <title>NTF Chess</title>
+    <link rel="stylesheet" href="../static/reset.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../static/index.css">
+    <link rel="stylesheet" href="../static/profile.css">
+
+</head>
+
+<body>
+    <h1 class="profile-heading">Profile</h1>
+    <div class="profile-container">
+        <div class="nickname-container">
+            <input type="text" class="nickname-input input" id="nickname-input">
+            <button class=" save-btn btn" id="nickname-save-btn">Save</button>
+        </div>
+        <div class="stats-container">
+            <p class="username"><b>Username: </b><span id="username"></span>.</p>
+            <p class="member-since"><b>Member Since: </b><span id="member-since"></span>.</p>
+            <p class="elo"><b>Elo: </b><span id="elo"></span></p>
+        </div>
+    </div>
+
+    <script src="../static/pages/session.js"></script>
+    <script src="../static/profile.js"></script>
+</body>
+
+</html>

@@ -28,7 +28,7 @@ body
     transition: 300ms;
     cursor: pointer;
     width: 30vw;
-    max-height: calc(7*min(1vw, 1vh));
+    height: calc(7*min(1vw, 1vh));
     font-family: "Jacquard 24", sans-serif;
     font-weight: 400;
     font-style: normal;
