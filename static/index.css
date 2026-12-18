@@ -630,6 +630,14 @@ b
     color: var(--vermilion);
 }
 
+.room-message
+{
+    margin: 0 0 14px;
+    font-size: 1.6rem;
+}
+
+.room-message:empty { display: none; }
+
 .room-dialog .quill
 {
     width: 100%;

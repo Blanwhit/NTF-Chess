@@ -23,18 +23,25 @@ var isMultiplayer = window.location.href.includes( "/multiplayer" )
 
 try
 {
-    if (isMultiplayer) { askNames().then(initializeMultiplayer) }
+    if (isMultiplayer) { initializeMultiplayer() }
     else { initializeBoard(); }
 }
 catch ( err ) { console.log( err ) }
 
 // Resolves to the name of the room, or to null when cancelled, like prompt() does
-function askNames() {
+function askNames(message = "") {
     const dialog = document.getElementById("room-dialog");
+    document.getElementById("room-message").textContent = message;
     const input = document.getElementById("room-name");
     const nameInput = document.getElementById("player-name");
     nameInput.value = localStorage.getItem("ntfchess_name") ?? NTFSession.get().username ?? "";
     document.getElementById("room-cancel").onclick = () => dialog.close("");
+    // Enter goes on to the next field, as a blank room name means any room
+    nameInput.onkeydown = (event) => {
+        if (event.key !== "Enter" || input.value) return;
+        event.preventDefault();
+        input.focus();
+    };
     dialog.returnValue = "";
     dialog.showModal();
     return new Promise((resolve) => {
@@ -48,15 +55,25 @@ function askNames() {
     });
 }
 
-function initializeMultiplayer(name) {
+function initializeMultiplayer() {
     socket = io();
-    roomName = name;
-    socket.emit("join_game", { room: roomName, name: playerName });
-
-    socket.on("player_joined", (data) => updateGame(data));
+    socket.on("player_joined", (data) => {
+        if (typeof data === "string" && data.startsWith("Game is already full")) joinRoom(data);
+        else updateGame(data);
+    });
     socket.on("joined_match", (data) => updateGame(data, true));
     socket.on("connect", () => socket.emit("message", { message: "I'm connected!" }));
     socket.on("game_update", (data) => updateGame(data, false, true));
+    joinRoom();
+}
+
+async function joinRoom(message) {
+    roomName = await askNames(message);
+    // Finding the other player can take some seconds, so show the board in the meantime
+    gameDat = {};
+    showBoard();
+    showPlayers();
+    socket.emit("join_game", { room: roomName, name: playerName });
 }
 
 function updateGame(data, existingMatch = false, update = false) {
@@ -90,7 +107,8 @@ function ownSide() {
 // Puts the names of the players on their sides of the board
 function showPlayers() {
     const { players, names = {}, white } = gameDat;
-    const opponent = players.find((player) => player !== id);
+    const opponent = players?.find((player) => player !== id);
+    const absent = players ? "Waiting for an opponent..." : "Connecting...";
     const own = names[id] || playerName;
     const show = (place, text, side) => {
         const plate = document.getElementById(place);
@@ -104,7 +122,7 @@ function showPlayers() {
         plate.hidden = false;
     };
     show("player-self", own ? `${own} (you)` : "You", ownSide());
-    show("player-opponent", opponent ? names[opponent] || "Opponent" : "Waiting for an opponent...", ownSide() === "white" ? "black" : "white");
+    show("player-opponent", opponent ? names[opponent] || "Opponent" : absent, ownSide() === "white" ? "black" : "white");
 }
 
 // Shows the game over screen when the game was ended by the other player
@@ -118,7 +136,7 @@ function showRemoteGameOver(status) {
 // only pick up pieces for the side to move, and none if the game is over
 function canMove ( square, piece )
 {
-    return piece[ 0 ] === game.turn() && !game.game_over()
+    return piece[ 0 ] === game.turn() && !game.game_over() && ( !isMultiplayer || Boolean( gameDat?.game ) )
 }
 
 // Plays the move and returns the new position, or null if the move is not possible
@@ -330,6 +348,11 @@ function showMoves ( square )
 }
 
 function initializeBoard() {
+    showBoard();
+    updateStatus();
+}
+
+function showBoard() {
     board = createBoard(document.getElementById("myBoard"), {
         position: gameDat?.game?.board || "start",
         orientation: ownSide(),
@@ -337,7 +360,6 @@ function initializeBoard() {
         onMove,
         onActive: showMoves,
     });
-    updateStatus();
 }
 
 // The board does not follow the size of its container by itself

@@ -11,6 +11,10 @@
     const LOBBY_ID = PREFIX + "lobby";
     const TIMEOUT = 10000;
     const RESERVE_TIME = 20000;
+    const LOBBY_TIMEOUT = 4000;
+    const SILENCE = 2000;       // how long a connection may be interrupted
+    const SEAT_CHECKS = 10;     // how often to look for a free seat, once a second, before refusing
+    const ROOM_FULL = "Game is already full, please try join another room";
 
     const clone = (value) => JSON.parse(JSON.stringify(value));
     const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -72,12 +76,12 @@
         });
     }
 
-    function connect(peer, id) {
+    function connect(peer, id, timeout = TIMEOUT) {
         return new Promise((resolve, reject) => {
             const conn = peer.connect(id, { reliable: true, serialization: "json" });
             if (!conn) return reject(new Error("Not connected to the PeerJS service"));
 
-            const timer = setTimeout(() => fail(new Error("Timed out connecting to peer")), TIMEOUT);
+            const timer = setTimeout(() => fail(new Error("Timed out connecting to peer")), timeout);
             const onPeerError = (error) => {
                 if (error.type === "peer-unavailable" && error.message.includes(id)) fail(error);
             };
@@ -94,6 +98,18 @@
             peer.on("error", onPeerError);
             conn.on("open", () => { settle(); resolve(conn); });
             conn.on("error", fail);
+        });
+    }
+
+    // A browser that is closed or loses its network does not always say goodbye. Closing the
+    // connection is safe even if it comes back, as players then connect again.
+    function closeWhenLost(conn) {
+        const link = conn.peerConnection;
+        let timer;
+        link?.addEventListener("iceconnectionstatechange", () => {
+            clearTimeout(timer);
+            if (link.iceConnectionState === "failed") conn.close();
+            if (link.iceConnectionState === "disconnected") timer = setTimeout(() => conn.close(), SILENCE);
         });
     }
 
@@ -150,9 +166,11 @@
         opened.closed.then(() => { if (lobby === opened) lobby = null; });
     }
 
+    // Returns null when the lobby cannot be reached, such as when its browser has fallen asleep
     async function findRoom(userId) {
+        const deadline = Date.now() + LOBBY_TIMEOUT;
         const backoff = createBackoff();
-        for (let attempt = 0; attempt < 3; attempt++) {
+        while (Date.now() < deadline) {
             try {
                 await openLobby();
                 return lobby.find("self", userId);
@@ -162,11 +180,11 @@
             let peer;
             try {
                 peer = await openPeer();
-                const conn = await connect(peer, LOBBY_ID);
+                const conn = await connect(peer, LOBBY_ID, LOBBY_TIMEOUT);
                 const room = await new Promise((resolve, reject) => {
                     conn.on("data", resolve);
                     conn.on("close", () => reject(new Error("The lobby closed")));
-                    setTimeout(() => reject(new Error("The lobby did not answer")), TIMEOUT);
+                    setTimeout(() => reject(new Error("The lobby did not answer")), LOBBY_TIMEOUT);
                     conn.send({ type: "find", user_id: userId });
                 });
                 // The lobby forgets a new room if we disconnect before its host has registered it
@@ -178,7 +196,7 @@
                 await backoff();
             }
         }
-        return randomRoomName();
+        return null;
     }
 
     // Keeps a hosted room listed in whichever lobby is currently up
@@ -223,15 +241,20 @@
             this.members = new Set();
             this.onPlayersChanged = () => {};
             peer.on("connection", (conn) => {
+                closeWhenLost(conn);
                 const client = {
                     userId: null,
+                    left: false,
                     emit: (event, data) => { if (conn.open) conn.send({ event, data }); },
                 };
                 conn.on("data", (message) => {
                     client.userId ??= message.user_id;
                     this.handle(client, message.event, message.args);
                 });
-                conn.on("close", () => this.members.delete(client));
+                conn.on("close", () => {
+                    client.left = true;
+                    this.members.delete(client);
+                });
             });
         }
 
@@ -255,18 +278,39 @@
             return true;
         }
 
-        joinGame(client, name) {
+        // Gives the seat of a player who has left to someone new. Mostly that is the same person,
+        // who is only recognised for as long as they keep their tab.
+        takeOver(client) {
+            const { game } = this;
+            const present = new Set(Array.from(this.members, (member) => member.userId));
+            const seat = game.players.findIndex((player) => !present.has(player));
+            if (seat === -1) return false;
+            if (game.white === game.players[seat]) game.white = client.userId;
+            if (game.names) delete game.names[game.players[seat]];
+            game.players[seat] = client.userId;
+            return true;
+        }
+
+        joinGame(client, name, checks = SEAT_CHECKS) {
+            if (client.left) return;
             const { game } = this;
             const alreadyIn = game.players.includes(client.userId);
 
-            if (!alreadyIn && game.players.length === 2) {
-                client.emit("player_joined", "Game is already full, please try join another room");
+            const tookOver = !alreadyIn && game.players.length === 2 && this.takeOver(client);
+            if (!alreadyIn && !tookOver && game.players.length === 2) {
+                // A player who has just left may not have been missed yet
+                if (checks) setTimeout(() => this.joinGame(client, name, checks - 1), 1000);
+                else client.emit("player_joined", ROOM_FULL);
                 return;
             }
 
             this.members.add(client);
             this.setName(client, name);
-            if (alreadyIn) {
+            if (tookOver) {
+                client.emit("player_joined", `You joined the game '${game.room}'`);
+                this.onPlayersChanged();
+            }
+            else if (alreadyIn) {
                 client.emit("player_joined", `You are already in the game '${game.room}'`);
             }
             else {
@@ -306,12 +350,14 @@
                 this.members.add(client);
                 if (this.setName(client, name)) this.emitToRoom("player_joined", this.game);
             }
-            else if (!gameStarted && lastGame.players.includes(client.userId) &&
-                players.every((player) => lastGame.players.includes(player))) {
-                // The old host reloaded and reopened the room empty, so give them the game back
+            else if (!gameStarted && lastGame.gameStarted && lastGame.players.includes(client.userId)) {
+                // The old host left and the room was reopened empty, so go on with the game there.
+                // Whoever reopened it takes the old host's seat, if they are not the same player.
                 this.game = { ...lastGame, names: { ...lastGame.names, ...this.game.names } };
-                this.emitToRoom("player_joined", this.game);
                 this.members.add(client);
+                players.filter((player) => !lastGame.players.includes(player))
+                    .forEach((userId) => this.takeOver({ userId }));
+                this.emitToRoom("player_joined", this.game);
                 this.onPlayersChanged();
             }
             else {
@@ -322,14 +368,23 @@
 
     // ---- Client: the part of the Socket.IO API that index.js uses ----
 
+    // Each tab is a player of its own, and stays the same one when it is reloaded
+    function playerId() {
+        const tab = sessionStorage.getItem("ntfchess_tab") ?? crypto.randomUUID();
+        sessionStorage.setItem("ntfchess_tab", tab);
+        return `${NTFSession.get().user_id}/${tab}`;
+    }
+
     class Socket {
         constructor() {
-            this.userId = NTFSession.get().user_id;
+            this.userId = playerId();
             this.handlers = {};
             this.send = null;   // set while connected to a room
             this.queue = [];    // events emitted while not connected
             this.lastGame = null;
             this.name = "";
+            this.link = null;   // the peer that is connected to the host
+            this.table = null;  // set when any opponent will do: the last open table tried
             setTimeout(() => this.receive("connect"));
         }
 
@@ -351,6 +406,11 @@
 
         // Cloned and deferred, as if it had come over the network
         receive(event, data) {
+            if (data === ROOM_FULL && this.table !== null) {
+                this.joinOpenTable();
+                return;
+            }
+
             const json = data === undefined ? undefined : JSON.stringify(data);
             const parse = () => (json === undefined ? undefined : JSON.parse(json));
 
@@ -363,8 +423,24 @@
         }
 
         async join(room) {
+            this.leave();
+            this.table = room === "" ? 0 : null;
             if (room === "") room = await findRoom(this.userId);
-            await this.enter(room, "join_game");
+            if (room === null) await this.joinOpenTable();
+            else await this.enter(room, "join_game");
+        }
+
+        // Rooms that everyone knows of, to find an opponent without the lobby
+        joinOpenTable() {
+            this.leave();
+            this.table++;
+            return this.enter(`open table ${this.table}`, "join_game");
+        }
+
+        leave() {
+            const { link } = this;
+            this.link = this.send = null;
+            link?.destroy();
         }
 
         attach(send, firstEvent) {
@@ -418,9 +494,12 @@
         }
 
         follow(peer, conn, room, firstEvent) {
+            this.link = peer;
+            closeWhenLost(conn);
             conn.on("data", ({ event, data }) => this.receive(event, data));
             conn.on("close", () => {
-                this.send = null;
+                if (this.link !== peer) return;
+                this.link = this.send = null;
                 peer.destroy();
                 // The host left, so carry the game on from here
                 if (!leaving && this.lastGame) this.enter(room, "resume");
