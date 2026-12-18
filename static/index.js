@@ -21,14 +21,26 @@ var isMultiplayer = window.location.href.includes( "/multiplayer" )
 
 try
 {
-    if (isMultiplayer) { initializeMultiplayer() }
+    if (isMultiplayer) { askRoomName().then(initializeMultiplayer) }
     else { initializeBoard(); }
 }
 catch ( err ) { console.log( err ) }
 
-function initializeMultiplayer() {
+// Resolves to the name, or to null when cancelled, like prompt() does
+function askRoomName() {
+    const dialog = document.getElementById("room-dialog");
+    const input = document.getElementById("room-name");
+    document.getElementById("room-cancel").onclick = () => dialog.close("");
+    dialog.returnValue = "";
+    dialog.showModal();
+    return new Promise((resolve) => {
+        dialog.onclose = () => resolve(dialog.returnValue === "ok" ? input.value : null);
+    });
+}
+
+function initializeMultiplayer(name) {
     socket = io();
-    roomName = prompt("Enter a room name:");
+    roomName = name;
     socket.emit("join_game", { room: roomName });
 
     socket.on("player_joined", (data) => updateGame(data));
@@ -123,7 +135,17 @@ function onDrop ( source, target )
     document.body.style.cursor = "default";
     removeGreySquares()
     
+    const previous_score = altruism_score
     altruism_score = updateAltruismScore( move, game, altruism_score )
+    window.dispatchEvent( new CustomEvent( "ntf:move", {
+        detail: {
+            to: move.to,
+            colour: move.color,
+            captured: move.captured,
+            score: altruism_score,
+            delta: altruism_score - previous_score
+        }
+    } ) )
     updateAltruismDisplay(altruism_score)
     updateStatus( altruism_score )
     console.log( altruism_score )
@@ -137,7 +159,7 @@ function updateAltruismDisplay(altruism_score)
 {
     let adjustment = altruism_score;
     adjustment = Math.max(-10, Math.min(10, adjustment));
-    altruismLightning.style.left = `calc(50% - ${adjustment * 3.6} * min(1vh , 1vw))`;
+    altruismLightning.style.transform = `translateX(calc(-50% - ${adjustment * 3.6} * min(1vh , 1vw)))`;
 }
 
 // update the board position after the piece snap
@@ -171,6 +193,7 @@ function handleGameOver ( result, loser, altruism_score )
         "ds": `Draw by stalemate with an altruism score of ${altruism_score.toFixed(2)}.`
     };
     console.log(gameOverMessages[result])
+    window.dispatchEvent( new CustomEvent( "ntf:gameover", { detail: { result, winner } } ) )
     try
     {
         gameOverSubheading.innerHTML = gameOverMessages[result]
@@ -266,12 +289,16 @@ function updateStatus ( altruism_score )
     }
 }
 
-const whiteSquareGrey = "#bbccff"
-const blackSquareGrey = "#5c6580"
+// Lit like stained glass
+const whiteSquareGrey = "radial-gradient(circle, #e8f0ff 0%, #9db9f2 55%, #6f92dc 100%)"
+const blackSquareGrey = "radial-gradient(circle, #6f92e6 0%, #2f53ad 60%, #1d3880 100%)"
+
+let greySquares = []
 
 function removeGreySquares ()
 {
-    $( "#myBoard .square-55d63" ).css( "background", "" )
+    greySquares.forEach( ( $square ) => $square.css( "background", "" ) )
+    greySquares = []
 }
 
 function greySquare ( square )
@@ -285,6 +312,7 @@ function greySquare ( square )
     }
 
     $square.css( "background", background )
+    greySquares.push( $square )
 }
 
 function onMouseoverSquare ( square, piece )
@@ -320,6 +348,9 @@ function initializeBoard() {
     board = Chessboard("myBoard", config);
     updateStatus();
 }
+
+// The board does not follow the size of its container by itself
+window.addEventListener( "resize", () => board?.resize() )
 
 function getConfig(position, orientation) {
     return {

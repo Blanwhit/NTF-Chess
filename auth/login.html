@@ -10,8 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
 
-    <link href="../static/img/NTF%20Chess%20Logo.png" rel="icon">
+    <link href="../static/img/favicon.png" rel="icon">
     <link href="../static/reset.css" rel="stylesheet">
+    <link href="../static/medieval/medieval.css" rel="stylesheet">
     <link href="../static/login.css" rel="stylesheet">
 
     <title>
@@ -20,8 +21,14 @@ Access
 
 </head>
 
-<body>
-    <div class="main_container">
+<body data-candles="5">
+    <div class="altarpiece" data-stage>
+    <div class="gable">
+        <div class="glow"><img src="../static/img/medieval/gable.svg" alt=""></div>
+        <div class="glow bright"><img src="../static/img/medieval/gable.svg" alt=""></div>
+        <img src="../static/img/medieval/gable.svg" alt="">
+    </div>
+    <div class="main_container parchment">
 
         <div class="bg-light border navbar navbar-expand-md navbar-light">
             <div class="container-fluid">
@@ -42,11 +49,11 @@ Access
 
 <form action="login" method="post" class="login-form">
     <div class="mb-3">
-        <input autocomplete="off" autofocus class="form-control mx-auto w-auto" id="username" name="username"
+        <input autocomplete="off" autofocus class="form-control mx-auto w-auto quill" id="username" name="username"
             placeholder="Username" type="text">
     </div>
     <div class="mb-3">
-        <input class="form-control mx-auto w-auto" id="password" name="password" placeholder="Password" type="password">
+        <input class="form-control mx-auto w-auto quill" id="password" name="password" placeholder="Password" type="password">
     </div>
     <div class="mb-3">
         <button class="btn btn-primary" type="submit">Log In</button>
@@ -55,14 +62,14 @@ Access
 
 <form action="register" method="post" class="register-form" style="display: none;">
     <div class="mb-3">
-        <input autocomplete="off" autofocus class="form-control mx-auto w-auto" name="username" placeholder="Username"
+        <input autocomplete="off" autofocus class="form-control mx-auto w-auto quill" name="username" placeholder="Username"
             type="text">
     </div>
     <div class="mb-3">
-        <input class="form-control mx-auto w-auto" name="password" placeholder="Password" type="password">
+        <input class="form-control mx-auto w-auto quill" name="password" placeholder="Password" type="password">
     </div>
     <div class="mb-3">
-        <input class="form-control mx-auto w-auto" name="confirmation" placeholder="Password confirmation"
+        <input class="form-control mx-auto w-auto quill" name="confirmation" placeholder="Password confirmation"
             type="password">
     </div>
     <div class="mb-3">
@@ -94,11 +101,14 @@ Access
 
         </main>
     </div>
+    </div>
+    <div class="film" aria-hidden="true"></div>
 
     <script src="../static/login.js"></script>
     
     <script src="../static/pages/session.js"></script>
     <script src="../static/pages/auth.js"></script>
+    <script type="module" src="../static/medieval/effects.js"></script>
 
 </body>
 

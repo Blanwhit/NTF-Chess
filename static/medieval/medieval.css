@@ -1,0 +1,289 @@
+/* Shared look of every page: palette, chapel backdrop, plaques, parchment and film finish */
+
+:root
+{
+    --u: min(1vh, 1vw);
+    --night: #0b0d18;
+    --ink: #2b1608;
+    --ink-soft: #5f3c1c;
+    --vellum: #f1d9a6;
+    --vellum-deep: #dcb777;
+    --gold: #e2ab46;
+    --gold-bright: #ffdc92;
+    --vermilion: #98200f;
+    --lapis: #21408c;
+    --oak: #4a2510;
+    --candle: 255, 168, 64;
+}
+
+html
+{
+    background: var(--night);
+    scrollbar-color: var(--gold) var(--night);
+}
+
+body
+{
+    position: relative;
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Jacquard 24", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    color: var(--vellum);
+    background: radial-gradient(circle at 50% 45%, #2a2438, var(--night) 75%) fixed;
+}
+
+::selection
+{
+    background: var(--lapis);
+    color: var(--gold-bright);
+}
+
+.sanctuary,
+.graces,
+.film
+{
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.sanctuary
+{
+    z-index: 0;
+}
+
+.graces
+{
+    z-index: 100001;
+}
+
+/* Last step of the postprocessing: the page itself gets the light, grain and vignette of the chapel */
+.film
+{
+    z-index: 100000;
+    overflow: hidden;
+    contain: strict;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(5, 4, 12, .5) 100%);
+}
+
+.film::before
+{
+    content: "";
+    position: absolute;
+    inset: -30% -10%;
+    background:
+        linear-gradient(112deg, transparent 30%, rgba(255, 190, 96, .13) 36%, transparent 41%, rgba(120, 160, 255, .08) 46%, transparent 51%),
+        linear-gradient(-112deg, transparent 30%, rgba(255, 176, 80, .11) 35%, transparent 40%, rgba(255, 110, 90, .07) 45%, transparent 50%);
+    /* These creep along by about 5px a second. Ten small steps a second look the same as moving
+       on every refresh of the screen, without blending the whole page again each time. */
+    animation: shafts 13s steps(32) infinite alternate;
+}
+
+.film::after
+{
+    content: "";
+    position: absolute;
+    inset: -256px;
+    background: url("../img/medieval/grain.svg");
+    opacity: .09;
+    animation: grain .7s steps(1) infinite;
+}
+
+@keyframes shafts
+{
+    0% { opacity: .45; transform: translateX(-2%); }
+    25% { opacity: .521; transform: translateX(-1.484%); }
+    50% { opacity: .725; transform: translateX(0); }
+    75% { opacity: .929; transform: translateX(1.484%); }
+    100% { opacity: 1; transform: translateX(2%); }
+}
+
+@keyframes grain
+{
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-90px, 60px); }
+    40% { transform: translate(70px, -120px); }
+    60% { transform: translate(-150px, -40px); }
+    80% { transform: translate(120px, 100px); }
+}
+
+/* Oak plaque with a gilt edge */
+.btn
+{
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .3em;
+    padding: 0 .9em;
+    font: 400 calc(4.5 * var(--u)) / 1 "Jacquard 24", sans-serif;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 2px rgba(0, 0, 0, .8), 0 0 14px rgba(var(--candle), .25);
+    background: linear-gradient(rgba(255, 200, 120, .16), rgba(20, 6, 0, .45)), url("../img/medieval/oak.svg") center / 512px 256px;
+    border: 14px solid transparent;
+    border-image: url("../img/medieval/frame.svg") 40 / 20px / 4px stretch;
+    border-radius: 10px;
+    background-clip: border-box;
+    background-origin: border-box;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .6);
+    cursor: pointer;
+    transition: color 250ms, text-shadow 250ms, box-shadow 250ms, transform 250ms, filter 250ms;
+}
+
+.btn:hover
+{
+    color: #fff3cf;
+    text-shadow: 0 2px 2px rgba(0, 0, 0, .8), 0 0 18px rgba(var(--candle), .95);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .6), 0 0 34px rgba(var(--candle), .5);
+    filter: brightness(1.18);
+    transform: translateY(-2px);
+}
+
+.btn:active
+{
+    transform: translateY(1px);
+    filter: brightness(.92);
+}
+
+.btn:focus-visible,
+a:focus-visible,
+.close:focus-visible
+{
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 4px;
+}
+
+/* Parchment sheet with an illuminated border */
+.parchment
+{
+    box-sizing: border-box;
+    color: var(--ink);
+    background: url("../img/medieval/parchment.svg") var(--vellum);
+    border: 34px solid transparent;
+    border-image: url("../img/medieval/vine.svg") 60 / 40px / 4px round;
+    background-clip: border-box;
+    background-origin: border-box;
+    box-shadow:
+        inset 0 0 70px rgba(122, 66, 16, .5),
+        0 0 0 3px #1a0f08,
+        0 24px 70px rgba(0, 0, 0, .75),
+        0 0 110px rgba(var(--candle), .22);
+}
+
+/* Ruled line to write on */
+.quill
+{
+    box-sizing: border-box;
+    font: 400 1.75rem / 1 "Jacquard 24", sans-serif;
+    text-align: center;
+    color: var(--ink);
+    caret-color: var(--vermilion);
+    background: linear-gradient(rgba(255, 240, 205, .55), rgba(255, 236, 190, .25));
+    border: 1px solid rgba(95, 60, 28, .45);
+    border-bottom: 3px double var(--ink-soft);
+    border-radius: 3px;
+    box-shadow: inset 0 2px 8px rgba(95, 48, 10, .28);
+    transition: box-shadow 250ms, background-color 250ms, border-color 250ms;
+}
+
+.quill::placeholder
+{
+    color: var(--ink-soft);
+    opacity: 1;
+}
+
+.quill:focus
+{
+    outline: 2px solid var(--vermilion);
+    outline-offset: 2px;
+    background-color: #fff0cb;
+    box-shadow: inset 0 2px 8px rgba(95, 48, 10, .2), 0 0 26px rgba(255, 176, 64, .85);
+}
+
+/* Altarpiece used by the login, register and profile pages */
+.altarpiece
+{
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: min(94vw, 35rem);
+    margin: 0 auto;
+    padding: 2.5vh 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.gable
+{
+    width: min(100%, 72vh);
+    margin-bottom: -10px;
+    position: relative;
+    z-index: 1;
+}
+
+.gable img
+{
+    display: block;
+    width: 100%;
+    position: relative;
+}
+
+/* A glow that grows and shrinks is two glows, fading into each other under the picture itself:
+   that way they are blurred once instead of every frame. Each is the shadow of a copy that
+   stands far outside the window. */
+.glow
+{
+    position: absolute;
+    inset: 0;
+    opacity: .5;
+    animation: breathe 5s steps(32) infinite alternate-reverse;
+}
+
+.glow.bright { animation-direction: alternate; }
+.glow img { transform: translateX(-200vw); }
+.gable .glow img { filter: drop-shadow(200vw 0 16px rgba(var(--candle), .28)); }
+.gable .bright img { filter: drop-shadow(200vw 0 38px rgba(var(--candle), .62)); }
+
+.altarpiece > .parchment
+{
+    width: 100%;
+}
+
+/* ease-in-out, in steps too small to see */
+@keyframes breathe
+{
+    0% { opacity: 0; }
+    25% { opacity: .129; }
+    50% { opacity: .5; }
+    75% { opacity: .871; }
+    100% { opacity: 1; }
+}
+
+@media (max-width: 480px)
+{
+    .parchment
+    {
+        border-width: 24px;
+        border-image-width: 28px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    *,
+    *::before,
+    *::after
+    {
+        animation: none !important;
+        transition-duration: 1ms !important;
+    }
+}

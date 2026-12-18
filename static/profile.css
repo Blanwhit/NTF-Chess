@@ -1,60 +1,63 @@
-body
+/* Profile page. The shared look is in medieval/medieval.css */
+
+.profile-sheet
 {
-    background: var(--darkblue);
-    color: var(--lightorange);
+    padding: 14px 16px 26px;
 }
 
 .profile-heading
 {
-    font-size: calc(10*min(1vh, 1vw));
+    padding-bottom: 38px;
+    font-size: clamp(3rem, 9vh, 4.4rem);
     text-align: center;
+    color: var(--vermilion);
+    background: url("img/medieval/rule.svg") center bottom / min(100%, 320px) 28px no-repeat;
+}
+
+.nickname-container
+{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.nickname-input
+{
+    flex: 1;
+    min-width: 0;
+    height: 3.4rem;
+    font-size: 2rem;
 }
 
 .save-btn
 {
-    max-height: calc(7*min(1vw, 1vh));
-    width: 12vw;
+    flex: none;
+    width: 8.4rem;
+    height: 4rem;
     padding: 0;
-}
-
-.input
-{
-    padding: 0;
-    font-size: calc(5*min(1vh, 1vw));
-    background-color: #FF8A00;
-    border: calc(0.5 * min(1vh, 1vw)) solid black;
-    border-radius: min(1vw, 1vh);
-    padding-inline: 0.5em;
-    transition: 300ms;
-    cursor: pointer;
-    width: 30vw;
-    height: calc(7*min(1vw, 1vh));
-    font-family: "Jacquard 24", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-}
-
-input:focus
-{
-    outline: none;
-    background-color: var(--lightorange);
-}
-
-.nickname-container,
-.stats-container
-{
-    margin-top: 5vh;
-    display: flex;
-    justify-content: center;
-    width: 100vw;
-    gap: 2vw;
+    font-size: 2rem;
+    background-image: linear-gradient(#b8321f, #6f0f09);
+    background-size: auto;
 }
 
 .stats-container
 {
-    margin-top: 3vh;
-    gap: 2vh;
-    flex-direction: column;
-    align-items: center;
-    font-size: calc(3*min(1vh, 1vw));
+    margin-top: 22px;
+    font-size: 1.9rem;
+}
+
+.stats-container p
+{
+    padding: 12px 4px 12px 44px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    background: url("img/medieval/heart.svg") 6px 50% / 24px no-repeat;
+    border-bottom: 1px solid rgba(95, 60, 28, .4);
+}
+
+.stats-container b
+{
+    color: var(--vermilion);
 }

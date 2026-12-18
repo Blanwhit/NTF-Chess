@@ -1,51 +1,40 @@
-body
-{
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    font-family: "Jacquard 24", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-    background-color: var(--darkblue);
-}
+/* Login and register pages. The shared look is in medieval/medieval.css */
 
 .main_container
 {
-    margin: auto;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    background-color: #FF8A00;
-    border: calc(0.5 * min(1vh, 1vw)) solid black;
-    border-radius: min(1vw, 1vh);
-    padding-block: 5vh;
-    transition: 500ms;
-    box-shadow: 0 0 20vw rgba(255, 138, 0, .7);
+    padding: 10px 12px 14px;
 }
 
-.navbar
+.navbar .navbar
 {
-    width: 100%;
     display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    background-color: rgba(0, 0, 0, 0);
-    border: none;
+    justify-content: center;
+    gap: 8px;
 }
 
 .nav-link
 {
-    text-justify: center;
-    width: 100%;
-    text-decoration: none;
-    color: black;
-    font-size: calc(10*min(1vh, 1vw));
-    font-weight: 600;
+    flex: 1;
+    padding: 6px 0 34px;
+    font-size: min(clamp(2.2rem, 6vh, 3.1rem), 8.6vw);
     text-align: center;
-    margin-inline: 10vw;
+    text-decoration: none;
+    color: var(--vermilion);
+    background: url("img/medieval/rule.svg") center bottom 4px / min(92%, 210px) 24px no-repeat;
+    transition: 300ms;
+}
+
+/* The one whose form is hidden */
+.main_container:has(.register-form[style*="none"]) .register-button,
+.main_container:has(.login-form[style*="none"]) .login-button
+{
+    color: var(--ink-soft);
+    background-size: 0 24px;
+}
+
+.nav-link:hover
+{
+    color: var(--lapis);
 }
 
 .logout-link
@@ -54,56 +43,66 @@ body
     position: absolute;
 }
 
-input
-{
-    font-family: "Jacquard 24", sans-serif;
-    font-weight: 400;
-    font-style: normal;
-    font-size: 3vh;
-    margin-top: 5vh;
-    height: 5vh;
-    text-justify: center;
-    text-align: center;
-    border: calc(0.3 * min(1vh, 1vw)) solid black;
-    border-radius: calc(1 * min(1vh, 1vw));
-    background-color: var(--lightorange);
-    width: 40vw;
-}
-
-input:focus
-{
-    outline: none;
-}
-
 .mb-3
 {
     display: flex;
     justify-content: center;
 }
 
+input
+{
+    width: min(100%, 24rem);
+    height: clamp(2.5rem, 6vh, 3.2rem);
+    margin-top: clamp(10px, 2vh, 18px);
+}
+
+/* Sealing-wax enamel */
 .btn-primary
 {
-    background-color: var(--darkorange);
-    width: 30vw;
-    border: calc(0.3 * min(1vh, 1vw)) solid black;
-    border-radius: calc(1 * min(1vh, 1vw));
-    font-family: "Jacquard 24", sans-serif;
-    font-weight: 600;
-    font-style: normal;
-    font-size: 4vh;
-    margin-top: 5vh;
-    height: 5vh;
+    width: min(100%, 16rem);
+    height: clamp(3.2rem, 8vh, 4.2rem);
+    margin-top: clamp(14px, 2.6vh, 24px);
+    font-size: clamp(1.7rem, 4vh, 2.2rem);
+    background-image: linear-gradient(#b8321f, #6f0f09);
+    background-size: auto;
+}
+
+.btn_primary
+{
+    margin-top: clamp(8px, 1.6vh, 14px);
+    padding: 6px 12px;
+    font-size: 1.6rem;
+    color: var(--lapis);
+    text-shadow: none;
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+.btn_primary:hover
+{
+    color: var(--vermilion);
+    text-shadow: 0 0 16px rgba(255, 190, 80, 1);
+    box-shadow: none;
+    filter: none;
 }
 
 .alert
 {
-    background-color: #2F5A98;
-    font-size: 4vh;
-    width: 50vw;
-    text-justify: center;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 16px;
+    font-size: 1.6rem;
+    line-height: 1.1;
     text-align: center;
-    border: calc(0.3 * min(1vh, 1vw)) solid black;
-    border-radius: calc(1 * min(1vh, 1vw));
-    margin-top: 5vh;
-    min-height: 5vh;
+    text-wrap: balance;
+    color: #fff0c8;
+    background: linear-gradient(90deg, #172e6d, #2b4fa3 50%, #172e6d);
+    border-block: 3px double var(--gold);
+    box-shadow: 0 4px 12px rgba(43, 22, 8, .45);
 }
