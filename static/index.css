@@ -88,24 +88,29 @@ body
     height: var(--square);
     touch-action: none;
     user-select: none;
-    -webkit-user-drag: none;
-    filter: drop-shadow(0 2px 2px rgba(30, 10, 0, .6));
 }
 
-.piece-417db[data-piece^="w"]
+.piece-417db img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-user-drag: none;
+}
+
+.piece-417db img[data-piece^="w"]
 {
     filter: sepia(.28) drop-shadow(0 2px 2px rgba(30, 10, 0, .6));
 }
 
-.piece-417db[data-piece^="b"]
+.piece-417db img[data-piece^="b"]
 {
     filter: drop-shadow(0 0 1px rgba(255, 208, 130, .75)) drop-shadow(0 2px 2px rgba(30, 10, 0, .6));
 }
 
 /* Whatever moves has a layer of its own on the graphics card, so that nothing under it has to be
-   painted again. The pieces only do while the pointer is on the board, as 32 layers cost some
-   time on every refresh. */
-.main_board:hover .piece-417db,
+   painted again. Only the piece that is about to move does: every layer costs time on every refresh. */
+.movable .piece-417db,
 .piece-417db.dragging,
 .piece-417db.moving,
 .board_frame,
@@ -131,7 +136,21 @@ body
 
 .piece-417db.dragging { pointer-events: none; }
 .main_board.holding { z-index: 99999; }
-.main_board.holding .board-b72b1 { cursor: grabbing; }
+/* The piece is the pointer: a hand drawn by the system would always be a little ahead of it */
+.main_board.holding .board-b72b1 { cursor: none; }
+
+.marker
+{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--square);
+    height: var(--square);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+.marker.highlight2-9c5d2 { opacity: 1; }
 .movable .piece-417db { cursor: grab; }
 
 /* Altruism bar: an enamelled beam between the two kings */
@@ -236,12 +255,12 @@ body
 
 .bar-king.blessed
 {
-    animation: blessed .6s ease-out;
+    animation: blessed 1.3s ease-out;
 }
 
 .bar-king.blessed::after
 {
-    animation: halo .6s ease-out;
+    animation: halo 1.3s ease-out;
 }
 
 @keyframes blessed
@@ -264,7 +283,7 @@ body
     top: var(--bar-top);
     height: calc(10.4 * var(--u));
     transform: translateX(-50%);
-    transition: transform 220ms cubic-bezier(.2, 1.3, .4, 1);
+    transition: transform 550ms cubic-bezier(.25, 1.35, .45, 1);
 }
 
 .lightning img
@@ -481,7 +500,7 @@ b
     box-shadow: 0 0 calc(12 * var(--u)) rgba(8, 11, 19, .6);
     opacity: 0;
     display: none;
-    transition: opacity 200ms;
+    transition: opacity 450ms;
 }
 
 .glory

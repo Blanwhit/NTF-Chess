@@ -347,10 +347,10 @@ export function createEngine(canvas, { paintWithoutGL }) {
 
     function step(seconds) {
         const ease = (speed) => (state.still ? 1 : 1 - Math.exp(-seconds * speed));
-        state.altruism = approach(state.altruism, state.altruismGoal, ease(6));
-        state.dim = approach(state.dim, state.dimGoal, ease(5));
-        state.flare = approach(state.flare, 0, ease(3));
-        for (let i = 0; i < CANDLES; i++) state.lit[i] = approach(state.lit[i], state.litGoal[i], ease(12));
+        state.altruism = approach(state.altruism, state.altruismGoal, ease(3));
+        state.dim = approach(state.dim, state.dimGoal, ease(2.4));
+        state.flare = approach(state.flare, 0, ease(1.5));
+        for (let i = 0; i < CANDLES; i++) state.lit[i] = approach(state.lit[i], state.litGoal[i], ease(6));
         state.lantern.power = approach(state.lantern.power, state.lantern.goal, ease(4));
     }
 

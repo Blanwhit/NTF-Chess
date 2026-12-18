@@ -4,7 +4,7 @@
 // A move can be made by dragging, or by clicking a piece and then its destination.
 const FILES = "abcdefgh";
 const PIECES = new URL( "img/chesspieces/wikipedia/", import.meta.url ).href;
-const SLIDE = { duration: 100, easing: "cubic-bezier(.15, .75, .3, 1)" } // sets off at full speed
+const SLIDE = { duration: 150, easing: "cubic-bezier(.15, .75, .3, 1)" } // sets off at full speed
 const stillness = matchMedia( "(prefers-reduced-motion: reduce)" )
 
 // { e4: "wP", ... }
@@ -35,6 +35,10 @@ export function createBoard ( container, { position, orientation = "white", canM
     const element = document.createElement( "div" )
     element.className = "board-b72b1"
     container.replaceChildren( element )
+    // Marks the square a held piece is over. It moves like the pieces do, as painting the squares
+    // again on the way would hold up the piece.
+    const marker = document.createElement( "div" )
+    marker.className = "marker"
 
     let size = 0         // of a square, in whole pixels
     let squares = {}     // elements
@@ -73,6 +77,7 @@ export function createBoard ( container, { position, orientation = "white", canM
             row.insertAdjacentHTML( "beforeend", '<div class="clearfix-7da63"></div>' )
             element.append( row )
         }
+        element.append( marker )
         pieces.forEach( ( [ name, image ] ) => squares[ name ].append( image ) )
         resize()
     }
@@ -87,13 +92,13 @@ export function createBoard ( container, { position, orientation = "white", canM
 
     function createPiece ( piece )
     {
-        const image = document.createElement( "img" )
-        image.src = `${PIECES}${piece}.png`
-        image.alt = ""
-        image.draggable = false
-        image.className = "piece-417db"
-        image.dataset.piece = piece
-        return image
+        // The shadow is on the picture and the movement on the box around it. On the same element,
+        // the shadow would be worked out again on every refresh while the piece moves.
+        const box = document.createElement( "div" )
+        box.className = "piece-417db"
+        box.dataset.piece = piece
+        box.innerHTML = `<img src="${PIECES}${piece}.png" alt="" draggable="false" data-piece="${piece}">`
+        return box
     }
 
     // Puts a piece on its new square, instead of whatever is there
@@ -164,9 +169,11 @@ export function createBoard ( container, { position, orientation = "white", canM
     function aim ( square )
     {
         if ( square === target ) return
-        squares[ target ]?.classList.remove( "highlight2-9c5d2" )
         target = square
-        squares[ target ]?.classList.add( "highlight2-9c5d2" )
+        marker.classList.toggle( "highlight2-9c5d2", Boolean( square ) )
+        if ( !square ) return
+        const [ x, y ] = place( square )
+        marker.style.transform = `translate3d(${x * size}px, ${y * size}px, 0)`
     }
 
     function squareAt ( { clientX, clientY } )

@@ -93,6 +93,15 @@ body
     animation: grain .7s steps(1) infinite;
 }
 
+/* Each step of these puts the whole window together again. They stand still for the moment that a
+   piece is held or an effect plays, which then get every refresh of the screen. */
+body:has(.holding, .graces:not([hidden])) .film::before,
+body:has(.holding, .graces:not([hidden])) .film::after,
+body:has(.holding, .graces:not([hidden])) .glow
+{
+    animation-play-state: paused;
+}
+
 @keyframes shafts
 {
     0% { opacity: .45; transform: translateX(-2%); }

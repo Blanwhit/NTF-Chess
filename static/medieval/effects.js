@@ -11,7 +11,7 @@ import * as sanctuary from "./sanctuary.js";
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
 const imageRoot = new URL("../img/", import.meta.url).href;
 // How many times faster than first drawn the effects play: they must not lag behind the game
-const PACE = 4;
+const PACE = 1.9;
 const TAU = Math.PI * 2;
 const random = (low, high) => low + Math.random() * (high - low);
 const centre = (element) => {
@@ -25,16 +25,41 @@ canvas.setAttribute("aria-hidden", "true");
 canvas.hidden = true;
 document.body.append(canvas);
 const context = canvas.getContext("2d");
-let things = [], running = false, last = 0, ratio = 1;
+let things = [], running = false, last = 0, ratio = 1, view = null;
 
-// The canvas is only shown, and costs time on every refresh, while there is something on it.
-// It is made ready beforehand, as making it at the moment of a capture would hold up the game.
-function fit() {
+// The canvas is only shown while there is something on it, and covers only the part of the window
+// where that is: everything under it is put together again on every refresh of the screen.
+function show(left, top, right, bottom) {
     ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = innerWidth * ratio;
-    canvas.height = innerHeight * ratio;
+    view = { left, top, right, bottom };
+    const width = right - left, height = bottom - top;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
 }
-addEventListener("resize", fit);
+addEventListener("resize", () => { view = null; });
+
+// Changes the size only now and then, as that takes some time too
+function fit() {
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+    for (const { x, y, size, area = [x - size, y - size, x + size, y + size] } of things) {
+        left = Math.min(left, area[0]); top = Math.min(top, area[1]);
+        right = Math.max(right, area[2]); bottom = Math.max(bottom, area[3]);
+    }
+    const within = (low, value, high) => Math.max(low, Math.min(high, value));
+    left = within(0, left, innerWidth - 1); right = within(left + 1, right, innerWidth);
+    top = within(0, top, innerHeight - 1); bottom = within(top + 1, bottom, innerHeight);
+    const fits = view && left >= view.left && top >= view.top && right <= view.right && bottom <= view.bottom;
+    if (fits && (right - left + 160) * (bottom - top + 160) * 2.5 > (view.right - view.left) * (view.bottom - view.top)) return;
+    show(Math.max(0, Math.floor(left - 80)), Math.max(0, Math.floor(top - 80)),
+        Math.min(innerWidth, Math.ceil(right + 80)), Math.min(innerHeight, Math.ceil(bottom + 80)));
+}
+
+// The part of the window around some points
+const around = (margin, ...points) => [
+    Math.min(...points.map(({ x }) => x)) - margin, Math.min(...points.map(({ y }) => y)) - margin,
+    Math.max(...points.map(({ x }) => x)) + margin, Math.max(...points.map(({ y }) => y)) + margin,
+];
 
 // Glowing marks are painted once and then stamped
 function sprite(paint) {
@@ -74,8 +99,10 @@ function add(thing) {
 function frame(now) {
     const passed = Math.min(0.1, (now - last) / 1000);
     last = now;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, innerWidth, innerHeight);
+    fit();
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.setTransform(ratio, 0, 0, ratio, -view.left * ratio, -view.top * ratio);
     const current = things;
     things = [];
     for (const thing of current) {
@@ -93,6 +120,7 @@ function frame(now) {
     else {
         running = false;
         canvas.hidden = true;
+        view = null;
     }
 }
 
@@ -135,7 +163,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 function spark(from, to, options) {
     const bend = { x: (from.x + to.x) / 2 + random(-90, 90), y: Math.min(from.y, to.y) - random(10, 90) };
     add({
-        life: random(0.8, 1.2), size: random(14, 24),
+        life: random(0.8, 1.2), size: random(14, 24), area: around(40, from, bend, to),
         draw(thing, t, seconds) {
             const k = ease(t);
             const x = curve(from.x, bend.x, to.x, k), y = curve(from.y, bend.y, to.y, k);
@@ -148,7 +176,7 @@ function spark(from, to, options) {
 
 function ring({ x, y }, reach) {
     add({
-        life: 0.9,
+        life: 0.9, area: around(reach + 4, { x, y }),
         draw(_, t) {
             context.globalCompositeOperation = "lighter";
             context.globalAlpha = (1 - t) * 0.8;
@@ -162,9 +190,11 @@ function ring({ x, y }, reach) {
 }
 
 (window.requestIdleCallback ?? setTimeout)(() => {
-    fit();
+    // Made ready beforehand, as the first drawing takes the longest
+    show(0, 0, 400, 400);
     for (const image of [MOTE, HEART]) stamp(image, 0, 0, 20, 1);
-    context.clearRect(0, 0, innerWidth, innerHeight);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    view = null;
 });
 
 // The captured piece, haloed, on its way up
@@ -173,7 +203,7 @@ function ascend(piece, from, to, size, done) {
     image.src = `${imageRoot}chesspieces/wikipedia/${piece}.png`;
     const rise = { x: from.x + (to.x - from.x) * 0.15, y: from.y - size * 2.4 };
     add({
-        life: 1.7, done,
+        life: 1.7, done, area: around(size * 1.6, from, rise, to),
         draw(_, t, seconds) {
             const k = ease(t);
             const x = curve(from.x, rise.x, to.x, k), y = curve(from.y, rise.y, to.y, k);
@@ -260,7 +290,7 @@ addEventListener("ntf:gameover", ({ detail: { result, winner } }) => {
     burst({ x, y }, 70, 520);
     for (let i = 0; i < 130; i++) {
         add({
-            pace: 1.5, age: -random(0.2, 5), x: random(0, innerWidth), y: -20, vx: 0, vy: random(50, 130), phase: random(0, TAU),
+            pace: 1.2, age: -random(0.2, 5), x: random(0, innerWidth), y: -20, vx: 0, vy: random(50, 130), phase: random(0, TAU),
             image: i % 3 ? MOTE : HEART, size: random(10, 26), life: random(3.5, 6),
             draw(thing, t, seconds) {
                 thing.x += Math.sin(thing.age * 1.6 + thing.phase) * 26 * seconds;
