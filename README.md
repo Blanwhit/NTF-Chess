@@ -1,18 +1,4 @@
 **| NTF CHESS |**
-**Run Project**
-
-NTF Chess is a static site, so there is nothing to build. To run it locally, serve this folder with a static server that supports links without `.html` (this one needs Node.js):
-```
-npx serve
-```
-
-**GitHub Pages:**
-
-In the repository settings, under Pages, choose "Deploy from a branch", then `main` and `/ (root)`.
-
-There is no server, so everything happens in the browser (see `static/pages`):
-- Multiplayer rooms are hosted by one of the players, and the browsers connect directly to each other. The public PeerJS service is used to find the other player.
-- Accounts are stored in the browser they were created in.
 
 **How to Play:**
 
