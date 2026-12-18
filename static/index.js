@@ -1,4 +1,5 @@
 import { updateAltruismScore } from "./altruism.js";
+import { createBoard } from "./board.js";
 
 let board = null
 const game = new Chess()
@@ -81,22 +82,14 @@ function showRemoteGameOver(status) {
     }
 }
 
-function onDragStart ( source, piece, position, orientation )
+// only pick up pieces for the side to move, and none if the game is over
+function canMove ( square, piece )
 {
-    // do not pick up pieces if the game is over
-    if ( game.game_over() ) return false
-
-    // only pick up pieces for the side to move
-    if ( ( game.turn() === "w" && piece.search( /^b/ ) !== -1 ) ||
-        ( game.turn() === "b" && piece.search( /^w/ ) !== -1 ) )
-    {
-        return false
-    }
-
-    document.body.style.cursor = "grabbing";
+    return piece[ 0 ] === game.turn() && !game.game_over()
 }
 
-function onDrop ( source, target )
+// Plays the move and returns the new position, or null if the move is not possible
+function onMove ( source, target )
 {
     // see if the move is legal
     const move = game.move( {
@@ -106,12 +99,7 @@ function onDrop ( source, target )
     } )
 
     // illegal move
-    if ( move === null )
-    {
-        document.body.style.cursor = "default";
-        removeGreySquares()
-        return "snapback"
-    }
+    if ( move === null ) return null
     console.log( move ) 
 
     // Note to add temporary move functionality in the future
@@ -124,17 +112,13 @@ function onDrop ( source, target )
         if ( !isPlayerTurn )
         {
             game.undo()
-            document.body.style.cursor = "default";
-            removeGreySquares()
-            return "snapback"
+            return null
         }
         // If not the player"s turn, redden the board
         //if (!isPlayerTurn) { reddenBoard(); }
     }
 
-    document.body.style.cursor = "default";
-    removeGreySquares()
-    
+    showMoves( null )
     const previous_score = altruism_score
     altruism_score = updateAltruismScore( move, game, altruism_score )
     window.dispatchEvent( new CustomEvent( "ntf:move", {
@@ -153,6 +137,7 @@ function onDrop ( source, target )
 
     // TODO: The piece of code above should be run at the beginning of a game to initialize the position of the lightning.
     // For now, the score is always 0 so it is redundant, but once the odds system is implemented this should be run at the beginning of every game.
+    return game.fen()
 }
 
 function updateAltruismDisplay(altruism_score) 
@@ -160,15 +145,6 @@ function updateAltruismDisplay(altruism_score)
     let adjustment = altruism_score;
     adjustment = Math.max(-10, Math.min(10, adjustment));
     altruismLightning.style.transform = `translateX(calc(-50% - ${adjustment * 3.6} * min(1vh , 1vw)))`;
-}
-
-// update the board position after the piece snap
-// for castling, en passant, pawn promotion
-function onSnapEnd ()
-{
-    removeGreySquares()
-    board.position( game.fen() )
-    document.body.style.cursor = "default";
 }
 
 function handleGameOver ( result, loser, altruism_score )
@@ -281,7 +257,7 @@ function updateStatus ( altruism_score )
 
     $status.html( status )
     $fen.html( game.fen() )
-    $pgn.html( game.pgn() )
+    if ( $pgn.length ) $pgn.html( game.pgn() ) // writing it out gets slower as the game goes on
     if ( isMultiplayer )
     {
         socket.emit( "make_move", { status: status, board: game.fen() }, roomName)
@@ -295,75 +271,44 @@ const blackSquareGrey = "radial-gradient(circle, #6f92e6 0%, #2f53ad 60%, #1d388
 
 let greySquares = []
 
-function removeGreySquares ()
-{
-    greySquares.forEach( ( $square ) => $square.css( "background", "" ) )
-    greySquares = []
-}
-
 function greySquare ( square )
 {
-    const $square = $( "#myBoard .square-" + square )
-
-    let background = whiteSquareGrey
-    if ( $square.hasClass( "black-3c85d" ) )
-    {
-        background = blackSquareGrey
-    }
-
-    $square.css( "background", background )
-    greySquares.push( $square )
+    const element = document.querySelector( "#myBoard .square-" + square )
+    element.style.background = element.classList.contains( "black-3c85d" ) ? blackSquareGrey : whiteSquareGrey
+    greySquares.push( element )
 }
 
-function onMouseoverSquare ( square, piece )
+// Highlights a square and the squares its piece can go to, instead of the previous ones
+function showMoves ( square )
 {
-    // get list of possible moves for this square
-    const moves = game.moves( {
-        square: square,
-        verbose: true
+    greySquares.forEach( ( element ) =>
+    {
+        element.style.background = ""
+        element.classList.remove( "movable" )
     } )
+    greySquares = []
+    if ( !square ) return
 
-    // exit if there are no moves available for this square
+    const moves = game.moves( { square: square, verbose: true } )
     if ( moves.length === 0 ) return
-
-    // highlight the square they moused over
     greySquare( square )
-    document.body.style.cursor = "grab";
-
-    // highlight the possible squares for this piece
-    for ( let i = 0; i < moves.length; i++ )
-    {
-        greySquare( moves[ i ].to )
-    }
-}
-
-function onMouseoutSquare ( square, piece )
-{
-    removeGreySquares()
-    document.body.style.cursor = "default";
+    greySquares[ 0 ].classList.add( "movable" )
+    moves.forEach( ( move ) => greySquare( move.to ) )
 }
 
 function initializeBoard() {
-    const config = getConfig(gameDat?.game?.board || "start", !isMultiplayer || gameDat?.white == id ? "white" : "black");
-    board = Chessboard("myBoard", config);
+    board = createBoard(document.getElementById("myBoard"), {
+        position: gameDat?.game?.board || "start",
+        orientation: !isMultiplayer || gameDat?.white == id ? "white" : "black",
+        canMove,
+        onMove,
+        onActive: showMoves,
+    });
     updateStatus();
 }
 
 // The board does not follow the size of its container by itself
 window.addEventListener( "resize", () => board?.resize() )
-
-function getConfig(position, orientation) {
-    return {
-        draggable: true,
-        position: position,
-        orientation: orientation,
-        onDragStart: onDragStart,
-        onDrop: onDrop,
-        onSnapEnd: onSnapEnd,
-        onMouseoutSquare: onMouseoutSquare,
-        onMouseoverSquare: onMouseoverSquare,
-    };
-}
 
 //Help Button and modal
 const helpButton = document.getElementById( "help_btn" );

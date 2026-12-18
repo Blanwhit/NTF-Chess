@@ -16,7 +16,8 @@
 {
   float: left;
   position: relative;
-  transition-duration: 300ms;
+  width: var(--square);
+  height: var(--square);
 
   /* disable any native browser highlighting */
   -webkit-touch-callout: none;

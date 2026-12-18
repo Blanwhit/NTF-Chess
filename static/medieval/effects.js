@@ -5,10 +5,13 @@
 //
 // A captured piece was a sacrifice, so it gains a halo and ascends to its own king on the
 // altruism bar. Whichever side a move was altruistic for is given light, and a votive candle.
+import "./parchment.js";
 import * as sanctuary from "./sanctuary.js";
 
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
 const imageRoot = new URL("../img/", import.meta.url).href;
+// How many times faster than first drawn the effects play: they must not lag behind the game
+const PACE = 4;
 const TAU = Math.PI * 2;
 const random = (low, high) => low + Math.random() * (high - low);
 const centre = (element) => {
@@ -24,9 +27,9 @@ document.body.append(canvas);
 const context = canvas.getContext("2d");
 let things = [], running = false, last = 0, ratio = 1;
 
-// The canvas takes up memory, and time on every refresh, only while there is something on it
+// The canvas is only shown, and costs time on every refresh, while there is something on it.
+// It is made ready beforehand, as making it at the moment of a capture would hold up the game.
 function fit() {
-    if (!running) return;
     ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = innerWidth * ratio;
     canvas.height = innerHeight * ratio;
@@ -63,20 +66,20 @@ function add(thing) {
     if (!running) {
         running = true;
         canvas.hidden = false;
-        fit();
         last = performance.now();
         requestAnimationFrame(frame);
     }
 }
 
 function frame(now) {
-    const seconds = Math.min(0.25, (now - last) / 1000);
+    const passed = Math.min(0.1, (now - last) / 1000);
     last = now;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, innerWidth, innerHeight);
     const current = things;
     things = [];
     for (const thing of current) {
+        const seconds = passed * (thing.pace ?? PACE);
         thing.age += seconds;
         if (thing.age < 0) { things.push(thing); continue; }
         const t = Math.min(1, thing.age / thing.life);
@@ -90,7 +93,6 @@ function frame(now) {
     else {
         running = false;
         canvas.hidden = true;
-        canvas.width = canvas.height = 0;
     }
 }
 
@@ -116,6 +118,9 @@ function mote(x, y, speed, options) {
     });
 }
 
+// How many motes to shed, so that a trail is as dense on any screen
+const shed = (rate, seconds) => Math.floor(rate * seconds + Math.random());
+
 function burst({ x, y }, count, speed = 130) {
     if (stillness.matches) return;
     for (let i = 0; i < count; i++) {
@@ -131,11 +136,11 @@ function spark(from, to, options) {
     const bend = { x: (from.x + to.x) / 2 + random(-90, 90), y: Math.min(from.y, to.y) - random(10, 90) };
     add({
         life: random(0.8, 1.2), size: random(14, 24),
-        draw(thing, t) {
+        draw(thing, t, seconds) {
             const k = ease(t);
             const x = curve(from.x, bend.x, to.x, k), y = curve(from.y, bend.y, to.y, k);
             stamp(MOTE, x, y, thing.size * (1.1 - t * 0.4), Math.min(1, t * 6));
-            if (Math.random() < 0.5) mote(x, y, 14, { size: random(4, 10), life: random(0.3, 0.7) });
+            for (let i = shed(30, seconds); i > 0; i--) mote(x, y, 14, { size: random(4, 10), life: random(0.3, 0.7) });
         },
         ...options,
     });
@@ -156,6 +161,12 @@ function ring({ x, y }, reach) {
     });
 }
 
+(window.requestIdleCallback ?? setTimeout)(() => {
+    fit();
+    for (const image of [MOTE, HEART]) stamp(image, 0, 0, 20, 1);
+    context.clearRect(0, 0, innerWidth, innerHeight);
+});
+
 // The captured piece, haloed, on its way up
 function ascend(piece, from, to, size, done) {
     const image = new Image();
@@ -163,7 +174,7 @@ function ascend(piece, from, to, size, done) {
     const rise = { x: from.x + (to.x - from.x) * 0.15, y: from.y - size * 2.4 };
     add({
         life: 1.7, done,
-        draw(_, t) {
+        draw(_, t, seconds) {
             const k = ease(t);
             const x = curve(from.x, rise.x, to.x, k), y = curve(from.y, rise.y, to.y, k);
             const s = size * (1 - 0.55 * k), shown = Math.min(1, (1 - t) * 5);
@@ -180,7 +191,7 @@ function ascend(piece, from, to, size, done) {
                 context.ellipse(x, y - s * 0.52, s * 0.3, s * 0.09, 0, 0, TAU);
                 context.stroke();
             }
-            mote(x + random(-s, s) * 0.3, y + s * 0.3, 16, { size: random(4, 12), life: random(0.5, 1.1) });
+            for (let i = shed(60, seconds); i > 0; i--) mote(x + random(-s, s) * 0.3, y + s * 0.3, 16, { size: random(4, 12), life: random(0.5, 1.1) });
         },
     });
 }
@@ -249,7 +260,7 @@ addEventListener("ntf:gameover", ({ detail: { result, winner } }) => {
     burst({ x, y }, 70, 520);
     for (let i = 0; i < 130; i++) {
         add({
-            age: -random(0.2, 5), x: random(0, innerWidth), y: -20, vx: 0, vy: random(50, 130), phase: random(0, TAU),
+            pace: 1.5, age: -random(0.2, 5), x: random(0, innerWidth), y: -20, vx: 0, vy: random(50, 130), phase: random(0, TAU),
             image: i % 3 ? MOTE : HEART, size: random(10, 26), life: random(3.5, 6),
             draw(thing, t, seconds) {
                 thing.x += Math.sin(thing.age * 1.6 + thing.phase) * 26 * seconds;

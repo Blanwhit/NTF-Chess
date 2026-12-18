@@ -164,7 +164,7 @@ a:focus-visible,
 {
     box-sizing: border-box;
     color: var(--ink);
-    background: url("../img/medieval/parchment.svg") var(--vellum);
+    background: var(--parchment, url("../img/medieval/parchment.svg")) 0 0 / 512px var(--vellum);
     border: 34px solid transparent;
     border-image: url("../img/medieval/vine.svg") 60 / 40px / 4px round;
     background-clip: border-box;
