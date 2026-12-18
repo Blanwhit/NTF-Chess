@@ -23,6 +23,8 @@
     <div class="container">
         <div class="board board_frame"></div>
         <div id="myBoard" class="board main_board"></div>
+        <div class="player player-opponent" id="player-opponent" hidden><img alt=""><span></span></div>
+        <div class="player player-self" id="player-self" hidden><img alt=""><span></span></div>
         <div class="board darken_board" id="darken_board">
             <div class="glory"></div>
             <div class="game-over-heading-container parchment">
@@ -73,6 +75,8 @@
     </div>
     <dialog class="room-dialog parchment" id="room-dialog">
         <form method="dialog">
+            <label for="player-name">Enter your name:</label>
+            <input type="text" class="quill" id="player-name" maxlength="20" autocomplete="nickname">
             <label for="room-name">Enter a room name:</label>
             <input type="text" class="quill" id="room-name" autocomplete="off">
             <div>

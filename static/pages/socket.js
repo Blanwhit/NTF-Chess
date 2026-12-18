@@ -237,7 +237,7 @@
 
         handle(client, event, args) {
             if (!client.userId) return;
-            if (event === "join_game") this.joinGame(client);
+            if (event === "join_game") this.joinGame(client, ...args);
             if (event === "make_move") this.makeMove(client, ...args);
             if (event === "resume") this.resume(client, ...args);
         }
@@ -246,7 +246,16 @@
             this.members.forEach((client) => client.emit(event, data));
         }
 
-        joinGame(client) {
+        // Returns whether the name is a new one
+        setName({ userId }, name) {
+            name = String(name ?? "").trim().slice(0, 20);
+            this.game.names ??= {};
+            if (!name || this.game.names[userId] === name) return false;
+            this.game.names[userId] = name;
+            return true;
+        }
+
+        joinGame(client, name) {
             const { game } = this;
             const alreadyIn = game.players.includes(client.userId);
 
@@ -256,6 +265,7 @@
             }
 
             this.members.add(client);
+            this.setName(client, name);
             if (alreadyIn) {
                 client.emit("player_joined", `You are already in the game '${game.room}'`);
             }
@@ -290,21 +300,22 @@
         }
 
         // Reattaches a player after the previous host left, without restarting their board
-        resume(client, lastGame) {
+        resume(client, lastGame, name) {
             const { players, gameStarted } = this.game;
             if (players.includes(client.userId)) {
                 this.members.add(client);
+                if (this.setName(client, name)) this.emitToRoom("player_joined", this.game);
             }
             else if (!gameStarted && lastGame.players.includes(client.userId) &&
                 players.every((player) => lastGame.players.includes(player))) {
                 // The old host reloaded and reopened the room empty, so give them the game back
-                this.game = lastGame;
-                this.emitToRoom("player_joined", lastGame);
+                this.game = { ...lastGame, names: { ...lastGame.names, ...this.game.names } };
+                this.emitToRoom("player_joined", this.game);
                 this.members.add(client);
                 this.onPlayersChanged();
             }
             else {
-                this.joinGame(client);
+                this.joinGame(client, name);
             }
         }
     }
@@ -318,6 +329,7 @@
             this.send = null;   // set while connected to a room
             this.queue = [];    // events emitted while not connected
             this.lastGame = null;
+            this.name = "";
             setTimeout(() => this.receive("connect"));
         }
 
@@ -327,7 +339,10 @@
 
         emit(event, ...args) {
             args = clone(args);
-            if (event === "join_game") this.join(args[0].room);
+            if (event === "join_game") {
+                this.name = args[0].name;
+                this.join(args[0].room);
+            }
             else if (event === "make_move") {
                 if (this.send) this.send(event, args);
                 else this.queue.push([event, args]);
@@ -354,7 +369,7 @@
 
         attach(send, firstEvent) {
             this.send = send;
-            send(firstEvent, firstEvent === "resume" ? [clone(this.lastGame)] : []);
+            send(firstEvent, firstEvent === "resume" ? [clone(this.lastGame), this.name] : [this.name]);
             this.queue.splice(0).forEach(([event, args]) => send(event, args));
         }
 

@@ -7,6 +7,7 @@ let altruism_score = 0
 let gameDat = {}
 let socket = null
 let roomName = ""
+let playerName = ""
 var id = 0
 const $status = $( "#status" )
 const $fen = $( "#fen" )
@@ -22,27 +23,35 @@ var isMultiplayer = window.location.href.includes( "/multiplayer" )
 
 try
 {
-    if (isMultiplayer) { askRoomName().then(initializeMultiplayer) }
+    if (isMultiplayer) { askNames().then(initializeMultiplayer) }
     else { initializeBoard(); }
 }
 catch ( err ) { console.log( err ) }
 
-// Resolves to the name, or to null when cancelled, like prompt() does
-function askRoomName() {
+// Resolves to the name of the room, or to null when cancelled, like prompt() does
+function askNames() {
     const dialog = document.getElementById("room-dialog");
     const input = document.getElementById("room-name");
+    const nameInput = document.getElementById("player-name");
+    nameInput.value = localStorage.getItem("ntfchess_name") ?? NTFSession.get().username ?? "";
     document.getElementById("room-cancel").onclick = () => dialog.close("");
     dialog.returnValue = "";
     dialog.showModal();
     return new Promise((resolve) => {
-        dialog.onclose = () => resolve(dialog.returnValue === "ok" ? input.value : null);
+        dialog.onclose = () => {
+            if (dialog.returnValue === "ok") {
+                playerName = nameInput.value.trim();
+                localStorage.setItem("ntfchess_name", playerName);
+            }
+            resolve(dialog.returnValue === "ok" ? input.value : null);
+        };
     });
 }
 
 function initializeMultiplayer(name) {
     socket = io();
     roomName = name;
-    socket.emit("join_game", { room: roomName });
+    socket.emit("join_game", { room: roomName, name: playerName });
 
     socket.on("player_joined", (data) => updateGame(data));
     socket.on("joined_match", (data) => updateGame(data, true));
@@ -61,17 +70,41 @@ function updateGame(data, existingMatch = false, update = false) {
     if (gameDat && gameDat[ "game" ])
     {
         const fen = gameDat["game"]["board"]; 
-        const orientation = (gameDat["white"] === id) ? "white" : "black";
+        game.load(fen); // first, as setting up the board also tells the others its position
         if (!update) { 
             initializeBoard();
-            board.orientation(orientation);
+            showPlayers();
         }
-        game.load(fen);
         board.position(fen);
         $status.html(gameDat["game"]["status"]);
         $fen.html(board);
         showRemoteGameOver(gameDat["game"]["status"]);
     }
+}
+
+// The side of this player. There are no sides yet while waiting for an opponent.
+function ownSide() {
+    return !isMultiplayer || !gameDat?.white || gameDat.white === id ? "white" : "black";
+}
+
+// Puts the names of the players on their sides of the board
+function showPlayers() {
+    const { players, names = {}, white } = gameDat;
+    const opponent = players.find((player) => player !== id);
+    const own = names[id] || playerName;
+    const show = (place, text, side) => {
+        const plate = document.getElementById(place);
+        const king = plate.querySelector("img");
+        king.hidden = !white;
+        if (white) {
+            king.src = `${basePath}static/img/chesspieces/wikipedia/${side[0]}K.png`;
+            king.alt = side === "white" ? "White:" : "Black:";
+        }
+        plate.querySelector("span").textContent = text;
+        plate.hidden = false;
+    };
+    show("player-self", own ? `${own} (you)` : "You", ownSide());
+    show("player-opponent", opponent ? names[opponent] || "Opponent" : "Waiting for an opponent...", ownSide() === "white" ? "black" : "white");
 }
 
 // Shows the game over screen when the game was ended by the other player
@@ -299,7 +332,7 @@ function showMoves ( square )
 function initializeBoard() {
     board = createBoard(document.getElementById("myBoard"), {
         position: gameDat?.game?.board || "start",
-        orientation: !isMultiplayer || gameDat?.white == id ? "white" : "black",
+        orientation: ownSide(),
         canMove,
         onMove,
         onActive: showMoves,
