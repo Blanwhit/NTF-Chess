@@ -41,7 +41,8 @@ for (const page of PAGES) {
     if (/type="module"/.test(after)) {
         const line = `<script type="importmap">${JSON.stringify({ imports: map })}</script>`;
         // Has to come before the first module
-        after = /<script type="importmap">/.test(after) ? after.replace(/<script type="importmap">.*?<\/script>/, () => line)
+        const old = /<script\s+type="importmap">.*?<\/script>/s; // an editor may have broken the line
+        after = old.test(after) ? after.replace(old, () => line)
             : after.replace(/^([ \t]*)(<link)/m, (_, space, link) => `${space}${line}${before.includes("\r\n") ? "\r\n" : "\n"}${space}${link}`);
     }
     if (after === before) continue;

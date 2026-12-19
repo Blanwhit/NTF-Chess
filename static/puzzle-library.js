@@ -117,7 +117,7 @@ export const PUZZLES = [
     "8/2R3B1/2p3p1/6k1/1p4P1/5K1P/2r5/8 w - -|0.22|h3h4 g5h4 g7f6 g6g5 c7h7",
     "1k3br1/5Npp/2Q1p3/8/3P4/4P2P/1P3PP1/6K1 w - -|-4.26|f7d8 e6e5 c6b7",
     "8/8/B1P1kP1p/6p1/3K4/7P/PP4P1/8 w - -|2.01|f6f7 e6f5 f7f8 f5g6 f8f7 g6f7",
-    "r2q1rk1/ppp1P2p/2npbb2/3Qnpp1/2P5/4BN1P/PPN1PPP1/R3KB1R w KQ -|-1.9|e7f8 d8f8 e1c1",
+    "r2q1rk1/ppp1P2p/2npbb2/3Qnpp1/2P5/4BN1P/PPN1PPP1/R3KB1R w KQ -|-1.4|e7f8 d8f8 e1c1",
     "8/7P/1k6/5P2/4Q3/P7/1PP2P2/1K6 w - -|-5.53|h7h8 b6c7 h8b8 c7b8 e4b7 b8b7",
     "8/7P/1P1k2K1/8/2p5/P1P5/8/8 w - -|-3.22|b6b7 d6c6 b7b8 c6c5 h7h8",
     "1kb1Q3/1p3Qp1/7p/p7/8/P5P1/1P1r2P1/1R3K2 w - -|0.56|f7b7 b8b7 e8c6 b7a7 c6b7 c8b7",

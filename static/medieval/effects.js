@@ -265,16 +265,17 @@ addEventListener("ntf:move", ({ detail }) => {
     const gift = Math.abs(delta) >= 0.15; // more than a check
     if (gift) sanctuary.flare(Math.min(0.55, 0.12 + Math.abs(delta) * 0.1));
 
+    const owner = colour === "w" ? 1 : 0; // of the captured piece
     if (captured) {
-        const owner = colour === "w" ? 1 : 0;
         if (stillness.matches) { if (gift) bless(favoured); return; }
         burst(from, 16, 100);
         ascend((owner ? "b" : "w") + captured.toUpperCase(), from, centre(kings[owner]), from.width, () => {
-            if (gift) bless(favoured);
-            else chime(); // en passant
+            if (gift && favoured === owner) bless(owner);
+            else chime();
         });
     }
-    else if (gift) {
+    // Also if a pawn is taken en passant, or promotes by taking a piece
+    if (gift && !(captured && favoured === owner)) {
         if (stillness.matches) { bless(favoured); return; }
         ring(from, from.width * 1.3);
         burst(from, 24, 140);

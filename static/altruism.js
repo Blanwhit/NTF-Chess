@@ -58,16 +58,22 @@ export function updateAltruismScore ( move, game, altruism_score, luck = 0.75 + 
         }
     }
 
-    // Castling short gives 1.5 altruism points
-    if ( move.flags.includes( "k" ) )
+    // Taking a pawn en passant is a joy for both players, and gives 2 altruism points
+    if ( move.flags.includes( "e" ) )
     {
-        addAltruismPoints( 1.5 );
+        addAltruismPoints( 2 );
     }
 
-    // Castling long gives 2 altruism points, as the king is less safe there
+    // Castling short gives 2 altruism points, as the king is safer there
+    if ( move.flags.includes( "k" ) )
+    {
+        addAltruismPoints( 2 );
+    }
+
+    // Castling long gives 1.5 altruism points
     if ( move.flags.includes( "q" ) )
     {
-        addAltruismPoints( 2 )
+        addAltruismPoints( 1.5 )
     }
 
 

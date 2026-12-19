@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script type="importmap">{"imports":{"./static/altruism.js":"./static/altruism.js?v=39a915b4","./static/board.js":"./static/board.js?v=7863e0b1","./static/medieval/chapel-art.js":"./static/medieval/chapel-art.js?v=60556b62","./static/medieval/chapel-engine.js":"./static/medieval/chapel-engine.js?v=b27d9b39","./static/medieval/chapel-plan.js":"./static/medieval/chapel-plan.js?v=412e7fcc","./static/medieval/chapel-shaders.js":"./static/medieval/chapel-shaders.js?v=de4c3679","./static/medieval/parchment.js":"./static/medieval/parchment.js?v=f2dd87bf","./static/medieval/sanctuary.js":"./static/medieval/sanctuary.js?v=b394e251","./static/medieval/signs.js":"./static/medieval/signs.js?v=bbeb984c","./static/puzzle-game.js":"./static/puzzle-game.js?v=b6d4481c","./static/puzzle-library.js":"./static/puzzle-library.js?v=26b1e7bc","./static/shared.js":"./static/shared.js?v=b1b0a8b2"}}</script>
+    <script type="importmap">{"imports":{"./static/altruism.js":"./static/altruism.js?v=117c1590","./static/board.js":"./static/board.js?v=7863e0b1","./static/medieval/chapel-art.js":"./static/medieval/chapel-art.js?v=60556b62","./static/medieval/chapel-engine.js":"./static/medieval/chapel-engine.js?v=b27d9b39","./static/medieval/chapel-plan.js":"./static/medieval/chapel-plan.js?v=412e7fcc","./static/medieval/chapel-shaders.js":"./static/medieval/chapel-shaders.js?v=de4c3679","./static/medieval/parchment.js":"./static/medieval/parchment.js?v=f2dd87bf","./static/medieval/sanctuary.js":"./static/medieval/sanctuary.js?v=b394e251","./static/medieval/signs.js":"./static/medieval/signs.js?v=bbeb984c","./static/puzzle-game.js":"./static/puzzle-game.js?v=b6d4481c","./static/puzzle-library.js":"./static/puzzle-library.js?v=b3ddf1ee","./static/shared.js":"./static/shared.js?v=b1b0a8b2"}}</script>
     <link rel="icon" type="image/x-icon" href="static/img/favicon.png">
     <title>NTF Chess</title>
     <link rel="modulepreload" href="static/medieval/sanctuary.js?v=b394e251">
     <link rel="modulepreload" href="static/medieval/chapel-plan.js?v=412e7fcc">
-    <link rel="modulepreload" href="static/altruism.js?v=39a915b4">
+    <link rel="modulepreload" href="static/altruism.js?v=117c1590">
     <link rel="modulepreload" href="static/board.js?v=7863e0b1">
     <link rel="modulepreload" href="static/shared.js?v=b1b0a8b2">
     <link rel="stylesheet" href="static/reset.css?v=e6570c8a">
@@ -48,8 +48,10 @@
         <span class="bar-wins bar-wins-black">Black wins</span>
     </div>
     <div class="tools">
-        <button class="tool" id="help_btn"><img src="static/img/medieval/book.svg" alt=""><span class="tool-card"><span class="sign">How to Play</span></span></button>
-        <button class="tool" id="login_btn"><img src="static/img/medieval/key.svg" alt=""><span class="tool-card"><span class="sign">Log In</span></span></button>
+        <button class="tool" id="help_btn"><img src="static/img/medieval/book.svg" alt=""><span class="tool-card"><span
+                    class="sign">How to Play</span></span></button>
+        <button class="tool" id="login_btn"><img src="static/img/medieval/key.svg" alt=""><span class="tool-card"><span
+                    class="sign">Log In</span></span></button>
     </div>
     <div class="actions">
         <button class="multiplayer_btn btn" id="mode_btn">Multiplayer</button>
@@ -60,37 +62,74 @@
             <span class="close">&times;</span>
             <div>
                 <h2 class="title"><span class="text-hover">How to Play</span></h2>
-                <p class="clear-text"><span class="text-hover">NTF Chess is a variant of chess that rewards altruism. The pieces
+                <p class="clear-text"><span class="text-hover">NTF Chess is a variant of chess that rewards altruism.
+                        The pieces
                         move as in standard chess, but there are two ways to win:</span></p>
                 <ul>
                     <li class="clear-text"><span class="text-hover">Checkmate the other player's king.</span></li>
-                    <li class="clear-text"><span class="text-hover">Bring the lightning on the Altruism Bar to your own king,
+                    <li class="clear-text"><span class="text-hover">Bring the lightning on the Altruism Bar to your own
+                            king,
                             which takes 8 altruism points.</span></li>
                 </ul>
-                <p class="clear-text"><span class="text-hover">Both players share the bar, and it starts at 0 in the middle. Your
-                        points pull the lightning towards your king. Points you lose push it towards your opponent's. The
-                        number above it is the score: plus is good for White, minus for Black.</span></p>
+                <p class="clear-text"><span class="text-hover">The altruism score starts at 0. The
+                        number above the bar is the score: plus is an advantage for White, minus for Black. A score of
+                        +8 or -8
+                        ends the game and results in a win by altruism.</span></p>
                 <table class="points">
-                    <tr><th scope="col">Your move</th><th scope="col">Points</th></tr>
-                    <tr><td>Promote a pawn, always to a queen</td><td>+6</td></tr>
-                    <tr><td>Castle queenside</td><td>+2</td></tr>
-                    <tr><td>Castle kingside</td><td>+1.5</td></tr>
-                    <tr><td>Give check</td><td>−0.1</td></tr>
-                    <tr><td>Take a pawn</td><td>−0.25</td></tr>
-                    <tr><td>Take a knight or bishop</td><td>−1</td></tr>
-                    <tr><td>Take a rook</td><td>−2</td></tr>
-                    <tr><td>Take a queen</td><td>−4</td></tr>
+                    <tr>
+                        <th scope="col">Your move</th>
+                        <th scope="col">Points</th>
+                    </tr>
+                    <tr>
+                        <td>Promote a pawn, always to a queen</td>
+                        <td>+6</td>
+                    </tr>
+                    <tr>
+                        <td>Castle kingside</td>
+                        <td>+2</td>
+                    </tr>
+                    <tr>
+                        <td>Take a pawn en passant</td>
+                        <td>+2</td>
+                    </tr>
+                    <tr>
+                        <td>Castle queenside</td>
+                        <td>+1.5</td>
+                    </tr>
+                    <tr>
+                        <td>Give check</td>
+                        <td>−0.1</td>
+                    </tr>
+                    <tr>
+                        <td>Take a pawn</td>
+                        <td>−0.25</td>
+                    </tr>
+                    <tr>
+                        <td>Take a knight or bishop</td>
+                        <td>−1</td>
+                    </tr>
+                    <tr>
+                        <td>Take a rook</td>
+                        <td>−2</td>
+                    </tr>
+                    <tr>
+                        <td>Take a queen</td>
+                        <td>−4</td>
+                    </tr>
                 </table>
-                <p class="clear-text"><span class="text-hover">Luck makes each change up to a quarter bigger or smaller. If a move also
-                        ends the game by checkmate or a draw, that result counts. But if your checkmate brings the lightning to your
-                        opponent's king, the game is a draw.</span></p>
-                <p class="clear-text"><span class="text-hover">Taking a pawn en passant is free. Every other capture helps your opponent,
-                        so giving up a piece can win you the game.</span></p>
+                <p class="clear-text"><span class="text-hover">There is also a luck modifier, which gives a random
+                        adjustment between +0.25 and -0.25 to each altruism action.</span></p>
+                <p class="clear-text"><span class="text-hover">Capturing pieces is extremely unaltruistic, so it tanks
+                        your score. Castling reduces risk, increasing your altruism score. Since castling kingside is
+                        generally safer, it increases your score more. Promoting a pawn to a queen gives her a fresh
+                        start, increasing your altruism score. Giving a check hurts your opponent, decreasing your
+                        altruism score. Taking a pawn en passant gives so much joy to both players that it is seen as
+                        altruistic, increasing your score.</span></p>
             </div>
             <div>
                 <h2 class="title"><span class="text-hover">A Puzzle</span></h2>
-                <p class="clear-text"><span class="text-hover">White moves and wins by altruism within two moves. Drag a piece, or click it
-                        and then its destination. There is no luck in this puzzle.</span></p>
+                <p class="clear-text"><span class="text-hover">In puzzles, luck is
+                        disabled. Try one below - white to play and win in two moves.</span></p>
                 <div class="puzzle">
                     <div class="altruism_bar puzzle-bar">
                         <div class="bar-beam"></div>
@@ -99,22 +138,28 @@
                             <div class="glow bright"><img src="static/img/medieval/bolt.svg" alt=""></div>
                             <img src="static/img/medieval/bolt.svg" alt="">
                         </div>
-                        <span class="bar-king bar-king-white"><img src="static/img/chesspieces/wikipedia/wK.png" alt=""></span>
-                        <span class="bar-king bar-king-black"><img src="static/img/chesspieces/wikipedia/bK.png" alt=""></span>
+                        <span class="bar-king bar-king-white"><img src="static/img/chesspieces/wikipedia/wK.png"
+                                alt=""></span>
+                        <span class="bar-king bar-king-black"><img src="static/img/chesspieces/wikipedia/bK.png"
+                                alt=""></span>
                         <span class="bar-score">0.00</span>
                         <span class="bar-wins bar-wins-white">White wins</span>
                         <span class="bar-wins bar-wins-black">Black wins</span>
                     </div>
-                    <div class="puzzle-board" id="puzzle-board" role="group" aria-label="White: king f2, bishop c5, pawns a7, b3 and c4. Black: king b7, bishop d1, pawns c6 and f3."></div>
+                    <div class="puzzle-board" id="puzzle-board" role="group"
+                        aria-label="White: king f2, bishop c5, pawns a7, b3 and c4. Black: king b7, bishop d1, pawns c6 and f3.">
+                    </div>
                     <p class="puzzle-message"><span id="puzzle-message" role="status"></span>
-                        <button type="button" class="puzzle-restart" id="puzzle-restart" hidden>Start again</button></p>
+                        <button type="button" class="puzzle-restart" id="puzzle-restart" hidden>Start again</button>
+                    </p>
                 </div>
                 <details class="solution">
                     <summary class="clear-text">Show the solution</summary>
-                    <p class="clear-text"><span class="text-hover">Promote the a-pawn to a queen (a8=Q+) for about 6 points. If
-                            the king takes her, White gets about 4 more and wins. If the king goes to c7 instead, move the
-                            queen to c8 (Qc8+), where he has to take her. In standard chess, this would only give the queen
-                            away.</span></p>
+                    <p class="clear-text"><span class="text-hover">Promote the a-pawn to a queen (a8=Q+) for 6
+                            points. If
+                            Kxa8, White wins by altruism. If Kc7 instead, Qc8+ forces Kxc8 and white once again wins by
+                            altruism. In normal chess, this opposite-colored bishop endgame is a draw, but the altruism
+                            mechanic allows white to win.</span></p>
                 </details>
                 <h2 class="title"><span class="text-hover">About the Project</span></h2>
                 <p class="clear-text"><span class="text-hover">NTF chess is being developed by a group of <a
@@ -135,7 +180,7 @@
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.2/chess.js"
         integrity="sha384-s3XgLpvmHyscVpijnseAmye819Ee3yaGa8NxstkJVyA6nuDFjt59u1QvuEl/mecz"
         crossorigin="anonymous"></script>
-    <script type="module" src="static/medieval/effects.js?v=0196580c"></script>
+    <script type="module" src="static/medieval/effects.js?v=bc05f9de"></script>
     <script type="module" src="static/medieval/sound.js?v=f306fd0a"></script>
     <script type="module" src="static/index.js?v=8f05a10d"></script>
     <script type="module" src="static/puzzle.js?v=36bc4f2c"></script>
