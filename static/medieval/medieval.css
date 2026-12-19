@@ -168,6 +168,214 @@ a:focus-visible,
     outline-offset: 4px;
 }
 
+/* Enamelled medallions at the top right: volumes, How to Play and Log In */
+:root
+{
+    --tool: clamp(34px, 5.8 * var(--u), 60px);
+    --tool-gap: clamp(5px, .9 * var(--u), 10px);
+    --tool-edge: clamp(8px, 1.4 * var(--u), 16px);
+}
+
+.tools
+{
+    position: fixed;
+    z-index: 500;
+    top: var(--tool-edge);
+    right: var(--tool-edge);
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--tool-rows, 1), var(--tool));
+    grid-auto-columns: var(--tool);
+    gap: var(--tool-gap);
+}
+
+.tool,
+.tool-volume
+{
+    position: relative;
+    width: var(--tool);
+    height: var(--tool);
+}
+
+.tool
+{
+    display: block;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    background: none;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .6);
+    cursor: pointer;
+    transition: box-shadow 250ms;
+}
+
+.tool img
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: filter 250ms, transform 250ms;
+}
+
+.tool:hover,
+.tool-volume:hover .tool
+{
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .6), 0 0 26px rgba(var(--candle), .75);
+}
+
+.tool:hover img,
+.tool-volume:hover img { filter: brightness(1.18); }
+.tool:active img { transform: scale(.93); }
+
+.tool:focus-visible,
+.tool-card input:focus-visible
+{
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 3px;
+}
+
+/* Turned off: struck through, like a word in a manuscript */
+.tool.off img { filter: grayscale(.8) brightness(.95); }
+.tool.off::after
+{
+    content: "";
+    position: absolute;
+    left: 8%;
+    top: 46%;
+    width: 84%;
+    height: 8%;
+    background: #e2452c;
+    border-radius: 9px;
+    box-shadow: 0 0 0 1.5px #1a0f08;
+    transform: rotate(-45deg);
+}
+
+/* The name, or the slider, on a small plaque. Its see-through border leads the mouse over to it. */
+.tool-card
+{
+    position: absolute;
+    right: 0;
+    top: 100%;
+    padding: 9px 14px 10px;
+    font-size: clamp(1.2rem, 2.5 * var(--u), 1.6rem);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 2px #1a0c05;
+    background: linear-gradient(#5a2f16, #2f1709) padding-box;
+    border: 0 solid transparent;
+    border-top-width: 8px;
+    border-radius: 14px 14px 8px 8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 160ms 120ms, visibility 0s 280ms;
+}
+
+.tool-card::before
+{
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid #c28a30;
+    border-radius: 7px;
+    box-shadow: 0 0 0 1px #1a0c05, 0 5px 16px rgba(0, 0, 0, .75);
+    pointer-events: none;
+}
+
+.tool:is(:hover, :focus-visible) .tool-card,
+.tool-volume:is(:hover, .open, :has(:focus-visible)) .tool-card
+{
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 160ms;
+}
+
+.tool-card label,
+.tool-card label span
+{
+    display: flex;
+    justify-content: space-between;
+}
+
+.tool-card label
+{
+    flex-direction: column;
+    gap: 8px;
+    width: 160px;
+}
+
+.tool-card input
+{
+    --filled: linear-gradient(90deg, #b8321f, #ffb84a) 0 / calc(var(--level) * (100% - 20px) + 10px) 100% no-repeat #1a0c05;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.tool-card input::-webkit-slider-runnable-track
+{
+    height: 8px;
+    background: var(--filled);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1.5px #c28a30;
+}
+
+.tool-card input::-moz-range-track
+{
+    height: 8px;
+    background: var(--filled);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1.5px #c28a30;
+}
+
+.tool-card input::-webkit-slider-thumb
+{
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    background: radial-gradient(circle at 38% 30%, #fff0b8, #e2ab46 50%, #93490d);
+    border: 2px solid #1a0c05;
+    border-radius: 50%;
+}
+
+.tool-card input::-moz-range-thumb
+{
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 38% 30%, #fff0b8, #e2ab46 50%, #93490d);
+    border: 2px solid #1a0c05;
+    border-radius: 50%;
+}
+
+/* Less room next to the bar: two rows, or four if the window is almost square. The plaques open to the left. */
+@media screen and (orientation: landscape) and (max-aspect-ratio: 33/20),
+    screen and (orientation: landscape) and (max-height: 480px) and (max-aspect-ratio: 2/1)
+{
+    :root { --tool-rows: 2; }
+
+    .tool-card
+    {
+        top: 0;
+        right: 100%;
+        border-width: 0 8px 0 0;
+        border-radius: 8px 14px 14px 8px;
+    }
+}
+
+@media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
+{
+    :root { --tool-rows: 4; }
+}
+
 /* Parchment sheet with an illuminated border */
 .parchment
 {

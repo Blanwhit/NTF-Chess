@@ -94,7 +94,11 @@ export function nextCandle(side) {
     if (index === -1 || !plan) return null;
     const { x, y } = plan.candles[index];
     lit[index] = 0.001; // reserved until the spark arrives
-    return { x, y, light: () => { lit[index] = 1; send({ type: "state", lit }); } };
+    return { x, y, light: () => {
+        lit[index] = 1;
+        send({ type: "state", lit });
+        dispatchEvent(new CustomEvent("ntf:sound", { detail: "candle" }));
+    } };
 }
 
 export function lightAll(side) {

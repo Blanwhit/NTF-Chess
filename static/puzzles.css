@@ -86,13 +86,23 @@
     .puzzle-mood[data-mood="solved"] { font-size: 1.2em; min-height: 0; }
 }
 
-/* Almost square: the bar is as wide as the board, which has to leave room for the words under the kings */
+@media screen and (orientation: landscape)
+{
+    .actions
+    {
+        grid-template-columns: repeat(4, 1fr);
+        width: min(96vw, calc(128 * var(--u)));
+    }
+}
+
+/* Almost square */
 @media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
 {
+    /* Below the medallions */
+    .puzzle-panel { max-height: calc(49 * var(--u)); }
+
     :root
     {
-        --board: calc(61 * var(--u));
-        --board-top: calc(50vh - 26 * var(--u));
         --bar: calc(80 * var(--u));
         --panel: min(max(36 * var(--u), 13rem), 100vw - var(--whole) / 2 - 47 * var(--u));
     }
@@ -102,7 +112,7 @@
 {
     :root
     {
-        --board: min(42vh, 88vw);
+        --board: min(38vh, 88vw, 100vh - 420px);
         --shift: 0px;
         --bar: calc(80 * var(--u));
         --button: clamp(40px, 6.4vh, 76px);

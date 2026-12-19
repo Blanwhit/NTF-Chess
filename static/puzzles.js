@@ -49,6 +49,7 @@ const puzzle = createPuzzle( {
         {
             message.textContent = shown ? "That was the solution." : "Solved!"
             show( detail )
+            if ( !shown ) window.dispatchEvent( new CustomEvent( "ntf:sound", { detail: "win" } ) )
         }
     },
 } )

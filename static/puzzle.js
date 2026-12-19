@@ -17,6 +17,7 @@ const puzzle = createPuzzle( {
     lightning: document.getElementById( "puzzle-lightning" ),
     onMove ( move, score, change )
     {
+        window.dispatchEvent( new CustomEvent( "ntf:sound", { detail: move.captured ? "capture" : "move" } ) )
         if ( Math.abs( change ) < 0.15 ) return // no more than a check
         const king = kings[ change > 0 ? 0 : 1 ]
         king.classList.remove( "blessed" )
@@ -28,6 +29,7 @@ const puzzle = createPuzzle( {
     {
         message.textContent = texts[ what ]
         restart.hidden = what === "start"
+        if ( what === "end" ) window.dispatchEvent( new CustomEvent( "ntf:sound", { detail: "win" } ) )
     },
 } )
 

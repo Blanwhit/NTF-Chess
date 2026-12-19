@@ -408,9 +408,9 @@ body
     top: calc(50vh + 39.1 * var(--u));
     transform: translateX(-50%);
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: calc(1.8 * var(--u));
-    width: min(96vw, calc(128 * var(--u)));
+    width: min(96vw, calc(66 * var(--u)));
 }
 
 .actions .btn
@@ -886,7 +886,8 @@ b
         --board: min(52vh, 88vw);
         --bar: calc(80 * var(--u));
         --wins: calc(3.6 * var(--u));
-        --bar-top: max(3.5vh, 4.8 * var(--u));
+        --tool: clamp(38px, 7 * var(--u), 60px);
+        --bar-top: calc(var(--tool-edge) + var(--tool) + 6 * var(--u)); /* below the medallions and the score */
         --board-top: calc(var(--bar-top) + 15.4 * var(--u) + var(--frame));
     }
 
@@ -920,9 +921,25 @@ b
     }
 }
 
-/* Almost square */
+/* Room for the medallions next to the bar */
+@media screen and (orientation: landscape) and (max-aspect-ratio: 33/20)
+{
+    :root
+    {
+        --bar: calc(96 * var(--u));
+    }
+}
+
+/* Almost square: the bar is as wide as the board, which has to leave room for the words under the kings */
 @media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
 {
+    :root
+    {
+        --board: calc(61 * var(--u));
+        --board-top: calc(50vh - 26 * var(--u));
+        --bar: calc(80 * var(--u));
+    }
+
     .actions .btn
     {
         font-size: calc(3.5 * var(--u));

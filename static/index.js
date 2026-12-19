@@ -91,6 +91,7 @@ function updateGame(data, existingMatch = false, update = false) {
         const fen = gameDat["game"]["board"]; 
         // Moves have some luck in them, so the score comes from whoever made the move
         altruism_score = gameDat["game"]["score"] ?? altruism_score;
+        const before = game.fen();
         game.load(fen); // first, as setting up the board also tells the others its position
         if (!update) { 
             initializeBoard();
@@ -98,11 +99,20 @@ function updateGame(data, existingMatch = false, update = false) {
         }
         board.position(fen);
         moveLightning( altruismLightning, altruism_score );
+        if (update) announceMove(before, fen);
         window.dispatchEvent( new CustomEvent( "ntf:score", { detail: altruism_score } ) );
         $status.html(gameDat["game"]["status"]);
         $fen.html(board);
         showRemoteGameOver(gameDat["game"]["status"]);
     }
+}
+
+// A move of the other player is only known by what it did to the board
+function announceMove(before, after) {
+    const [was, is] = [before, after].map((fen) => fen.split(" ")[0]);
+    const pieces = (board) => board.replace(/[^a-z]/gi, "").length;
+    if (was === is) return; // this player's own move, which comes back
+    window.dispatchEvent( new CustomEvent( "ntf:sound", { detail: pieces(is) < pieces(was) ? "capture" : "move" } ) );
 }
 
 // The side of this player. There are no sides yet while waiting for an opponent.
@@ -219,7 +229,9 @@ function handleGameOver ( result, loser, altruism_score )
         "ds": `Draw by stalemate with an altruism score of ${altruism_score.toFixed(2)}.`
     };
     console.log(gameOverMessages[result])
-    window.dispatchEvent( new CustomEvent( "ntf:gameover", { detail: { result, winner } } ) )
+    // On one screen, whoever wins is there to hear it
+    const won = result.startsWith( "d" ) ? null : !isMultiplayer || winner.toLowerCase() === ownSide()
+    window.dispatchEvent( new CustomEvent( "ntf:gameover", { detail: { result, winner, won } } ) )
     try
     {
         gameOverSubheading.innerHTML = gameOverMessages[result]
@@ -346,6 +358,9 @@ helpButton.onclick = function ()
         modal.style.opacity = 1;
     }, 1 );
 }
+
+// From the Puzzles page
+if ( location.hash === "#how-to-play" ) helpButton.click()
 
 span.onclick = function ()
 {
