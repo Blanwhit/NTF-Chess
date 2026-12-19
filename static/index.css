@@ -326,13 +326,27 @@ body
 {
     bottom: calc(100% + .1 * var(--u));
     font-size: calc(4.5 * var(--u));
-    color: #fff0c4;
-    transition: color 550ms;
+    transition: color 550ms, text-shadow 550ms;
 }
 
-/* The colours of the circles behind the kings, light enough for the dark wall */
-.bar-score[data-ahead="white"] { color: #8fb2ff; }
-.bar-score[data-ahead="black"] { color: #ff8069; }
+/* The colour of the player who is ahead, with an outline that shows it on the wall and on parchment */
+.bar-score[data-ahead="white"],
+.puzzle .bar-score[data-ahead="white"]
+{
+    color: #fff;
+    text-shadow: 0 0 2px #120805, 0 0 2px #120805, 0 0 3px #120805, 0 0 calc(1 * var(--u)) #120805;
+}
+
+.bar-score[data-ahead="black"],
+.puzzle .bar-score[data-ahead="black"]
+{
+    color: #000;
+    --line: max(1px, .17 * var(--u));
+    text-shadow:
+        var(--line) var(--line) 0 #ffe9bd, calc(-1 * var(--line)) var(--line) 0 #ffe9bd,
+        var(--line) calc(-1 * var(--line)) 0 #ffe9bd, calc(-1 * var(--line)) calc(-1 * var(--line)) 0 #ffe9bd,
+        0 0 calc(.8 * var(--u)) #e8b45e;
+}
 
 .bar-wins
 {
@@ -438,9 +452,24 @@ b
     z-index: 1000;
     inset: 0;
     overflow: auto;
-    opacity: 0;
-    transition: opacity 400ms;
+    visibility: hidden;
+    opacity: .001; /* invisible, but already painted when it opens */
+    pointer-events: none;
+    transition: opacity 260ms;
+    will-change: opacity;
     background: radial-gradient(circle, rgba(20, 12, 10, .55), rgba(5, 5, 12, .86));
+}
+
+.modal.laid { display: block; }
+.modal.ready { visibility: visible; }
+
+/* The book only fades, as Firefox would paint all of it again for each frame in which it moves */
+.modal.open
+{
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transition-duration: 320ms;
 }
 
 .modal-content
@@ -453,7 +482,6 @@ b
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 92px;
-    animation: open-book 700ms cubic-bezier(.2, .9, .3, 1);
 }
 
 /* The fold between the pages */
@@ -464,11 +492,6 @@ b
     inset: -14px 0;
     pointer-events: none;
     background: linear-gradient(90deg, transparent 40%, rgba(84, 42, 8, .16) 46%, rgba(54, 24, 4, .62) 49.8%, rgba(30, 12, 2, .75) 50%, rgba(54, 24, 4, .5) 50.3%, rgba(84, 42, 8, .12) 54%, rgba(255, 244, 210, .3) 57%, transparent 64%);
-}
-
-@keyframes open-book
-{
-    from { transform: perspective(1400px) rotateX(14deg) scale(.92); }
 }
 
 .close
@@ -485,8 +508,9 @@ b
     color: #ffe2b0;
     text-shadow: 0 2px 2px #4a0805;
     background: url("img/medieval/wax.svg") center / contain no-repeat;
-    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55));
-    transition: 300ms;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .55)) brightness(1);
+    transition: transform 300ms, filter 300ms;
+    will-change: transform, filter; /* or the book is painted again with it */
     cursor: pointer;
 }
 
@@ -628,9 +652,6 @@ b
     color: var(--ink);
     text-shadow: none;
 }
-
-.puzzle .bar-score[data-ahead="white"] { color: var(--lapis); }
-.puzzle .bar-score[data-ahead="black"] { color: var(--vermilion); }
 
 .puzzle-board
 {

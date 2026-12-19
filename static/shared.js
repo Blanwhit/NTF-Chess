@@ -1,12 +1,18 @@
 // What the game and the puzzle in How to Play have in common
 
 // Altruism points that win the game. The puzzles in puzzle-library.js depend on it.
-export const WINNING_SCORE = 28.3 / 3.6
+export const WINNING_SCORE = 8
+
+// Whether a score wins the game, for White if positive. It counts as the bar shows it, with two decimals.
+export function isWinningScore ( score )
+{
+    return Number( Math.abs( score ).toFixed( 2 ) ) >= WINNING_SCORE
+}
 
 // Whether a player is checkmated, but wins by altruism with the same move. That is a draw.
 export function isAltruisticMate ( game, score )
 {
-    return game.in_checkmate() && ( game.turn() === "w" ? score : -score ) >= WINNING_SCORE
+    return game.in_checkmate() && isWinningScore( score ) && ( game.turn() === "w" ) === ( score > 0 )
 }
 
 // Moves the lightning to a score, and writes the score above the bar. At the winning score its outline meets
@@ -15,7 +21,7 @@ export function moveLightning ( lightning, score )
 {
     // Touches a king if the game is won, and leaves a gap that can be seen if it is only close
     const part = Math.abs( score ) / WINNING_SCORE
-    const distance = part >= 1 ? "(var(--reach, 28.3 * var(--u)) + .2 * var(--u))"
+    const distance = isWinningScore( score ) ? "(var(--reach, 28.3 * var(--u)) + .2 * var(--u))"
         : `min(${part} * var(--reach, 28.3 * var(--u)), var(--reach, 28.3 * var(--u)) - .3 * var(--u))`
     lightning.style.transform = `translateX(calc(-50% - ${Math.sign( score )} * ${distance}))`
 

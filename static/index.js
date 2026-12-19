@@ -1,6 +1,6 @@
 import { updateAltruismScore } from "./altruism.js";
 import { createBoard } from "./board.js";
-import { WINNING_SCORE, createMoveHints, isAltruisticMate, moveLightning } from "./shared.js";
+import { createMoveHints, isAltruisticMate, isWinningScore, moveLightning } from "./shared.js";
 
 let board = null
 const game = new Chess()
@@ -297,7 +297,7 @@ function getStatusMessage(altruism_score)
     }
 
     // win by altruism?
-    else if ( Math.abs( altruism_score ) >= WINNING_SCORE )
+    else if ( isWinningScore( altruism_score ) )
     {
         console.log( 'test' )
         if ( altruism_score > 0 )
@@ -364,37 +364,49 @@ const helpButton = document.getElementById( "help_btn" );
 const modal = document.getElementById( "help-modal" );
 const span = document.getElementsByClassName( "close" )[ 0 ];
 
+// Laying out the book takes longer than a frame, and its puzzle needs a moment to settle. So both are done once the
+// page has loaded. "ready" paints it, while it cannot be seen yet, and keeps the page behind it still as it fades.
+let settling = 0
+
+function prepareHelp ()
+{
+    clearTimeout( settling )
+    modal.classList.add( "laid", "ready" )
+}
+
+function settleHelp ()
+{
+    clearTimeout( settling )
+    settling = setTimeout( () => modal.classList.remove( "ready" ), 400 ) // longer than it takes to fade
+}
+
+function turnHelp ( open )
+{
+    prepareHelp()
+    modal.classList.toggle( "open", open )
+    settleHelp()
+}
+
+window.addEventListener( "load", () => setTimeout( () => modal.classList.add( "laid" ), 1000 ) )
+helpButton.onpointerenter = prepareHelp
+helpButton.onpointerleave = settleHelp
+
 helpButton.onclick = function ()
 {
-    modal.style.display = "block";
-    setTimeout( () =>
-    {
-        modal.style.opacity = 1;
-    }, 1 );
+    const painted = modal.classList.contains( "ready" )
+    prepareHelp()
+    if ( painted ) turnHelp( true )
+    else requestAnimationFrame( () => requestAnimationFrame( () => turnHelp( true ) ) )
 }
 
 // From the Puzzles page
 if ( location.hash === "#how-to-play" ) helpButton.click()
 
-span.onclick = function ()
-{
-    modal.style.opacity = 0;
-    setTimeout( () =>
-    {
-        modal.style.display = "none";
-    }, 500 );
-}
+span.onclick = () => turnHelp( false )
 
 window.onclick = function ( event )
 {
-    if ( event.target == modal )
-    {
-        modal.style.opacity = 0;
-        setTimeout( () =>
-        {
-            modal.style.display = "none";
-        }, 500 );
-    }
+    if ( event.target == modal ) turnHelp( false )
 }
 
 modeBtn.onclick = () =>

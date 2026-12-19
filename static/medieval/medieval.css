@@ -94,10 +94,10 @@ body
 }
 
 /* Each step of these puts the whole window together again. They stand still for the moment that a
-   piece is held or an effect plays, which then get every refresh of the screen. */
-body:has(.holding, .graces:not([hidden])) .film::before,
-body:has(.holding, .graces:not([hidden])) .film::after,
-body:has(.holding, .graces:not([hidden])) .glow
+   piece is held, an effect plays or How to Play fades, which then get every refresh of the screen. */
+body:has(.holding, .graces:not([hidden]), .modal.ready) .film::before,
+body:has(.holding, .graces:not([hidden]), .modal.ready) .film::after,
+body:has(.holding, .graces:not([hidden]), .modal.ready) .glow
 {
     animation-play-state: paused;
 }
