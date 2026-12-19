@@ -66,6 +66,11 @@ function initializeMultiplayer() {
     socket.on("joined_match", (data) => updateGame(data, true));
     socket.on("connect", () => socket.emit("message", { message: "I'm connected!" }));
     socket.on("game_update", (data) => updateGame(data, false, true));
+    socket.on("trouble", (what) => {
+        if (gameDat.players) return; // there is a game to show
+        document.querySelector("#player-opponent span").textContent = what === "service"
+            ? "Service unreachable, retrying..." : "Opponent unreachable, retrying...";
+    });
     joinRoom();
 }
 

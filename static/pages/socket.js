@@ -3,6 +3,7 @@
 // Each room is hosted by the browser of one of its players, which keeps the game state
 // and checks whose turn it is. Browsers connect directly to each other (WebRTC). The public PeerJS
 // service is only used to find each other: a room is reachable at a peer ID derived from its name.
+// Where the direct way is blocked, by an add-on or a network, relay.js finds a way around.
 //
 // Joining with a blank name needs a list of open rooms. One browser at a time holds that
 // list (the "lobby") at a fixed peer ID. If it leaves, another one takes over.
@@ -12,6 +13,7 @@
     const TIMEOUT = 10000;
     const RESERVE_TIME = 20000;
     const LOBBY_TIMEOUT = 4000;
+    const RELAY_AFTER = 1500;   // how long the direct way is tried on its own
     const SILENCE = 2000;       // how long a connection may be interrupted
     const SEAT_CHECKS = 10;     // how often to look for a free seat, once a second, before refusing
     const ROOM_FULL = "Game is already full, please try join another room";
@@ -77,35 +79,81 @@
         });
     }
 
+    // ---- Connections, direct or relayed ----
+
+    const closeAll = (conns) => conns.forEach((conn) => conn.close());
+
+    // Calls the handler with every connection that another browser makes to this one
+    function onConnection(peer, handler) {
+        peer.on("connection", (direct) => {
+            handler(direct);
+            const key = direct.metadata?.relay;
+            if (!key) return; // a page that was loaded before there was a relay
+            let links = null;
+            const patience = setTimeout(goAround, RELAY_AFTER);
+            function goAround() {
+                clearTimeout(patience);
+                if (links || direct.open || peer.destroyed) return;
+                links = NTFRelay.connect(key, true);
+                links.forEach((link) => link.on("open", () => handler(link)));
+                peer.on("close", () => closeAll(links));
+                setTimeout(() => closeAll(links.filter((link) => !link.open)), TIMEOUT);
+            }
+            direct.on("open", () => clearTimeout(patience));
+            direct.on("error", goAround);
+        });
+    }
+
     function connect(peer, id, timeout = TIMEOUT) {
         return new Promise((resolve, reject) => {
-            const conn = peer.connect(id, { reliable: true, serialization: "json" });
-            if (!conn) return reject(new Error("Not connected to the PeerJS service"));
+            const key = crypto.randomUUID();
+            const direct = peer.connect(id, { reliable: true, serialization: "json", metadata: { relay: key } });
+            if (!direct) return reject(new Error("Not connected to the PeerJS service"));
 
+            let links = [], done = false;
             const timer = setTimeout(() => fail(new Error("Timed out connecting to peer")), timeout);
+            const patience = setTimeout(goAround, RELAY_AFTER);
             const onPeerError = (error) => {
                 if (error.type === "peer-unavailable" && error.message.includes(id)) fail(error);
             };
             function settle() {
+                done = true;
                 clearTimeout(timer);
+                clearTimeout(patience);
                 peer.off("error", onPeerError);
             }
             function fail(error) {
+                if (done) return;
                 settle();
-                conn.close();
+                direct.close();
+                closeAll(links);
                 reject(error);
+            }
+            // Whichever way opens first is used
+            function finish(conn) {
+                if (done) return;
+                settle();
+                closeAll([direct, ...links].filter((other) => other !== conn));
+                resolve(conn);
+            }
+            function goAround() {
+                if (done || links.length) return;
+                links = NTFRelay.connect(key, false);
+                links.forEach((link) => link.on("open", () => finish(link)));
+                peer.on("close", () => closeAll(links));
             }
 
             peer.on("error", onPeerError);
-            conn.on("open", () => { settle(); resolve(conn); });
-            conn.on("error", fail);
+            direct.on("open", () => finish(direct));
+            direct.on("error", goAround);
+            direct.on("close", goAround);
         });
     }
 
     // A browser that is closed or loses its network does not always say goodbye. Closing the
     // connection is safe even if it comes back, as players then connect again.
     function closeWhenLost(conn) {
-        const link = conn.peerConnection;
+        const link = conn.peerConnection; // none if relayed
         let timer;
         link?.addEventListener("iceconnectionstatechange", () => {
             clearTimeout(timer);
@@ -122,7 +170,7 @@
             this.closed = new Promise((resolve) => peer.on("close", resolve));
             // Lost our ID to another lobby while offline
             peer.on("error", (error) => { if (error.type === "unavailable-id") peer.destroy(); });
-            peer.on("connection", (conn) => {
+            onConnection(peer, (conn) => {
                 conn.on("data", (message) => {
                     if (message.type === "find") conn.send(this.find(conn, message.user_id));
                     if (message.type === "register") this.register(conn, message.room, message.players);
@@ -235,6 +283,13 @@
 
     // ---- Room host: what a game server would do ----
 
+    // Counts the moves of both sides up to a position, which is written as FEN or "start"
+    function movesPlayed(board) {
+        if (board === "start") return 0;
+        const fields = String(board).split(" ");
+        return (Number(fields[5]) - 1) * 2 + (fields[1] === "b" ? 1 : 0);
+    }
+
     class RoomHost {
         constructor(peer, game) {
             this.peer = peer;
@@ -242,7 +297,7 @@
             this.members = new Set();
             this.onPlayersChanged = () => {};
             this.closed = false;
-            peer.on("connection", (conn) => {
+            onConnection(peer, (conn) => {
                 closeWhenLost(conn);
                 const client = {
                     userId: null,
@@ -336,8 +391,12 @@
             const { game } = this;
             if (room !== game.room || !game.players.includes(client.userId) || !game.gameStarted) return;
 
-            // Ensures the right player is moving
             const isWhite = client.userId === game.white;
+            // Pages also send the position when they set up the board. That may come after a move of the other
+            // player, which it would undo, so only take positions that are one move further.
+            if (movesPlayed(data.board) !== movesPlayed(game.game.board) + 1) return;
+
+            // Ensures the right player is moving
             if ((game.game.status.includes("White to move") && isWhite) ||
                 (game.game.status.includes("Black to move") && !isWhite)) {
                 // Pages loaded before the score was shared do not send it
@@ -466,6 +525,7 @@
                 catch (error) {
                     if (error.type !== "unavailable-id") {
                         console.log("Could not reach the PeerJS service, retrying:", error.message);
+                        this.receive("trouble", "service");
                         await backoff();
                         continue;
                     }
@@ -480,6 +540,7 @@
                 }
                 catch (error) {
                     console.log("Could not reach the room, retrying:", error.message);
+                    this.receive("trouble", peer ? "room" : "service");
                     peer?.destroy();
                     await backoff();
                 }
@@ -510,12 +571,16 @@
             this.link = peer;
             closeWhenLost(conn);
             conn.on("data", ({ event, data }) => this.receive(event, data));
-            conn.on("close", () => {
+            conn.on("close", async () => {
                 if (this.link !== peer) return;
                 this.link = this.send = null;
                 peer.destroy();
+                if (leaving) return;
                 // The host left, so carry the game on from here
-                if (!leaving && this.lastGame) this.enter(room, "resume");
+                if (this.lastGame) return this.enter(room, "resume");
+                // The connection was lost before the game had arrived
+                await sleep(1000);
+                if (!leaving) this.enter(room, "join_game");
             });
             this.attach((event, args) => conn.send({ event, args, user_id: this.userId }), firstEvent);
         }
