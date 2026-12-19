@@ -60,6 +60,8 @@
     color: var(--vermilion);
 }
 
+#puzzle-luck { margin-top: .45em; }
+
 .puzzle-mood
 {
     margin: .7em 0 .5em;
@@ -80,7 +82,7 @@
 /* Little room: the solution takes the place of the other texts */
 @media screen and (max-aspect-ratio: 13/10), (max-height: 520px)
 {
-    .puzzle-panel.done :is(#puzzle-goal, h2) { display: none; }
+    .puzzle-panel.done :is(#puzzle-goal, #puzzle-luck, h2) { display: none; }
     .puzzle-panel h1 { margin-bottom: .2em; padding-bottom: 0; font-size: 1.4em; background: none; }
     .puzzle-mood { margin: .3em 0 .2em; min-height: 0; }
     .puzzle-mood[data-mood="solved"] { font-size: 1.2em; min-height: 0; }
@@ -117,6 +119,8 @@
         --bar: calc(80 * var(--u));
         --button: clamp(40px, 6.4vh, 76px);
     }
+
+    #puzzle-luck { margin-top: 0; }
 
     .actions
     {
