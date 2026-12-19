@@ -6,10 +6,11 @@
 //   ntf:sound     "candle", ...      any other sound, by the name of its file
 //
 // Browsers only allow sound after the visitor has clicked or pressed something.
+const VERSION = new URL(import.meta.url).search; // see tools/stamp.mjs
 const FOLDER = new URL("../sound/", import.meta.url).href;
 const ART = new URL("../img/medieval/", import.meta.url).href;
 const STORE = "ntfchess_volume", PLACE = "ntfchess_music_place";
-const NAMES = ["move1", "move2", "move3", "capture", "candle", "click", "win", "lose", "draw"];
+const NAMES = ["move1", "move2", "move3", "capture", "candle", "bless", "click", "win", "lose", "draw"];
 
 function recall(storage, key) {
     try { return JSON.parse(storage.getItem(key)); }
@@ -51,7 +52,7 @@ function update() {
     if (context.state !== "running") return;
     if (!music) {
         // Not loaded at all by those who keep it off
-        music = new Audio(FOLDER + "music.mp3");
+        music = new Audio(FOLDER + "music.mp3" + VERSION);
         music.loop = true;
         // Goes on from the previous page
         music.currentTime = recall(sessionStorage, PLACE) ?? 0;
@@ -76,7 +77,7 @@ addEventListener("pagehide", () => { if (music) remember(sessionStorage, PLACE, 
 const sounds = {};
 (window.requestIdleCallback ?? setTimeout)(() => {
     for (const name of NAMES) {
-        fetch(`${FOLDER}${name}.mp3`)
+        fetch(`${FOLDER}${name}.mp3${VERSION}`)
             .then((response) => response.arrayBuffer())
             .then((data) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data))
             .then((sound) => { sounds[name] = sound; })

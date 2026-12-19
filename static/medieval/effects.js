@@ -229,12 +229,15 @@ function ascend(piece, from, to, size, done) {
 // White first, as on the bar
 const kings = document.querySelectorAll(".bar-king");
 
+const chime = () => dispatchEvent(new CustomEvent("ntf:sound", { detail: "bless" }));
+
 // The king receives the gift, then passes it on to a candle
 function bless(side) {
     const king = kings[side];
     king.classList.remove("blessed");
     void king.offsetWidth; // restart the animation
     king.classList.add("blessed");
+    chime();
     const place = centre(king);
     const candle = sanctuary.nextCandle(side);
     if (stillness.matches) { candle?.light(); return; }
@@ -268,6 +271,7 @@ addEventListener("ntf:move", ({ detail }) => {
         burst(from, 16, 100);
         ascend((owner ? "b" : "w") + captured.toUpperCase(), from, centre(kings[owner]), from.width, () => {
             if (gift) bless(favoured);
+            else chime(); // en passant
         });
     }
     else if (gift) {

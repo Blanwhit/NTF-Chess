@@ -61,6 +61,6 @@ The main difference between NTF Chess and regular chess is the altruism scale. P
 
 However, players can still win through checkmate, adding a layer of complexity to the game.
 
+**Changing the Site:**
 
-
-
+Run `node tools/stamp.mjs` before committing a change to a style, script or sound. It updates the version numbers in the pages, so that browsers don't mix the new files with old ones they have kept.
