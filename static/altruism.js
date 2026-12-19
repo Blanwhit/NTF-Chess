@@ -25,45 +25,47 @@ export function updateAltruismScore ( move, game, altruism_score )
     }
 
 
-    // Promotions give 3 altruism points
+    // Promotions give 6 altruism points, so a passed pawn can win the game for whoever is ahead
     if ( move.flags.includes( "p" ) )
     {
         // Big bonus for promoting to a queen
-        addAltruismPoints( 3 )
+        addAltruismPoints( 6 )
     }
 
-    // Capturing an opponent"s piece gives your opponent half of the value of the piece in altruism points
+    // Capturing an opponent"s piece gives your opponent altruism points. Pawns and minor pieces are cheap, as
+    // refusing every capture is the best strategy otherwise. A queen and castling together must stay below the
+    // winning score (see index.js), or giving her up in the opening and then castling wins the game.
     if ( move.flags.includes( "c" ) )
     {
         switch ( move.captured )
         {
             case "q":
-                addAltruismPoints( -4.0 );
+                addAltruismPoints( -4 );
                 break;
             case "r":
-                addAltruismPoints( -2.5 );
+                addAltruismPoints( -2 );
                 break;
             case "n":
-                addAltruismPoints( -1.5 );
+                addAltruismPoints( -1 );
                 break
             case "b":
-                addAltruismPoints( -1.5 );
+                addAltruismPoints( -1 );
                 break;
             case "p":
-                addAltruismPoints( -0.5 );
+                addAltruismPoints( -0.25 );
         }
     }
 
-    // Castling short gives 1 altruism point since it is safer
+    // Castling short gives 1.5 altruism points
     if ( move.flags.includes( "k" ) )
     {
-        addAltruismPoints( 1 );
+        addAltruismPoints( 1.5 );
     }
 
-    // Castling long gives -1 altruism points since it is more agressive
+    // Castling long gives 2 altruism points, as the king is less safe there
     if ( move.flags.includes( "q" ) )
     {
-        addAltruismPoints( -1 )
+        addAltruismPoints( 2 )
     }
 
 

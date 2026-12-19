@@ -248,6 +248,9 @@ function bless(side) {
     }
 }
 
+// Online, after a move of the other player or on returning to a game
+addEventListener("ntf:score", ({ detail }) => sanctuary.setAltruism(detail));
+
 addEventListener("ntf:move", ({ detail }) => {
     const { to, colour, captured, score, delta } = detail;
     sanctuary.setAltruism(score);
@@ -256,7 +259,7 @@ addEventListener("ntf:move", ({ detail }) => {
     const square = document.querySelector(`#myBoard .square-${to}`);
     const from = square ? centre(square) : { x: innerWidth / 2, y: innerHeight / 2, width: 60 };
     const favoured = delta > 0 ? 0 : 1;
-    const gift = Math.abs(delta) >= 0.2;
+    const gift = Math.abs(delta) >= 0.15; // more than a check
     if (gift) sanctuary.flare(Math.min(0.55, 0.12 + Math.abs(delta) * 0.1));
 
     if (captured) {
