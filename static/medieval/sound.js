@@ -6,6 +6,8 @@
 //   ntf:sound     "candle", ...      any other sound, by the name of its file
 //
 // Browsers only allow sound after the visitor has clicked or pressed something.
+import { hangSigns } from "./signs.js";
+
 const VERSION = new URL(import.meta.url).search; // see tools/stamp.mjs
 const FOLDER = new URL("../sound/", import.meta.url).href;
 const ART = new URL("../img/medieval/", import.meta.url).href;
@@ -145,8 +147,8 @@ function createControl(kind, label, picture) {
     const control = document.createElement("div");
     control.className = "tool-volume";
     control.innerHTML = `<button type="button" class="tool" id="${kind}_btn" aria-label="${label}"><img src="${ART}${picture}.svg" alt=""></button>
-        <div class="tool-card"><label><span>${label} <output></output></span>
-        <input type="range" min="0" max="100" step="1" id="${kind}_volume"></label></div>`;
+        <div class="tool-card"><div class="sign"><label><span>${label} <output></output></span>
+        <input type="range" min="0" max="100" step="1" id="${kind}_volume"></label></div></div>`;
     const button = control.querySelector("button"), slider = control.querySelector("input"), output = control.querySelector("output");
 
     function show() {
@@ -170,11 +172,10 @@ function createControl(kind, label, picture) {
     let touch = false;
     button.addEventListener("pointerdown", ({ pointerType }) => { touch = pointerType === "touch"; });
     button.addEventListener("click", () => {
-        if (touch) control.classList.toggle("open");
+        if (touch) signs.toggle(control);
         else change({ [kind + "Off"]: !volume[kind + "Off"], [kind]: volume[kind] || 50 });
         touch = false;
     });
-    addEventListener("pointerdown", ({ target }) => { if (!control.contains(target)) control.classList.remove("open"); });
     // Another tab may have changed it
     addEventListener("storage", ({ key }) => {
         if (key !== STORE) return;
@@ -187,3 +188,4 @@ function createControl(kind, label, picture) {
 }
 
 tools.prepend(createControl("music", "Music", "lute"), createControl("effects", "Sounds", "horn"));
+const signs = hangSigns(tools);

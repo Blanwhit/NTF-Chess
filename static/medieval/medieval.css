@@ -220,15 +220,17 @@ a:focus-visible,
     transition: filter 250ms, transform 250ms;
 }
 
-.tool:hover,
-.tool-volume:hover .tool
+.tools:not(.aiming) .tool:hover,
+.open .tool,
+.tool.open
 {
     box-shadow: 0 4px 12px rgba(0, 0, 0, .6), 0 0 26px rgba(var(--candle), .75);
 }
 
-.tool:hover img,
-.tool-volume:hover img { filter: brightness(1.18); }
-.tool:active img { transform: scale(.93); }
+.tools:not(.aiming) .tool:hover > img,
+.open .tool > img,
+.tool.open > img { filter: brightness(1.18); }
+.tool:active > img { transform: scale(.93); }
 
 .tool:focus-visible,
 .tool-card input:focus-visible
@@ -238,11 +240,12 @@ a:focus-visible,
 }
 
 /* Turned off: struck through, like a word in a manuscript */
-.tool.off img { filter: grayscale(.8) brightness(.95); }
+.tool.off > img { filter: grayscale(.8) brightness(.95); }
 .tool.off::after
 {
     content: "";
     position: absolute;
+    z-index: 3;
     left: 8%;
     top: 46%;
     width: 84%;
@@ -253,44 +256,101 @@ a:focus-visible,
     transform: rotate(-45deg);
 }
 
-/* The name, or the slider, on a small plaque. Its see-through border leads the mouse over to it. */
+/* The name, or the slider, on an oak sign that swings down on two chains (see signs.js). The card around
+   it stands still, and the chains stay at the medallion when the sign has to move over for the window. */
 .tool-card
 {
+    --chain: 22px;
+    --hook: calc(50% - var(--nudge, 0px));
+    --spread: calc(var(--tool) * .29);
     position: absolute;
-    right: 0;
+    z-index: 1;
+    left: calc(50% + var(--nudge, 0px));
     top: 100%;
-    padding: 9px 14px 10px;
+    padding-top: var(--chain);
+    transform: translateX(-50%);
     font-size: clamp(1.2rem, 2.5 * var(--u), 1.6rem);
     line-height: 1;
     white-space: nowrap;
     color: var(--gold-bright);
     text-shadow: 0 1px 2px #1a0c05;
-    background: linear-gradient(#5a2f16, #2f1709) padding-box;
-    border: 0 solid transparent;
-    border-top-width: 8px;
-    border-radius: 14px 14px 8px 8px;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 160ms 120ms, visibility 0s 280ms;
-}
-
-.tool-card::before
-{
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 2px solid #c28a30;
-    border-radius: 7px;
-    box-shadow: 0 0 0 1px #1a0c05, 0 5px 16px rgba(0, 0, 0, .75);
     pointer-events: none;
+    transition: opacity 130ms 60ms, visibility 0s 190ms;
 }
 
-.tool:is(:hover, :focus-visible) .tool-card,
-.tool-volume:is(:hover, .open, :has(:focus-visible)) .tool-card
+.open > .tool-card
 {
     opacity: 1;
     visibility: visible;
-    transition: opacity 160ms;
+    transition: opacity 90ms;
+}
+
+/* In front of the sign, which comes out from behind it */
+.tool-volume .tool,
+.tool > img
+{
+    position: relative;
+    z-index: 2;
+}
+
+.tool-volume.open,
+.tool.open
+{
+    z-index: 1;
+}
+
+.sign
+{
+    display: block;
+    position: relative;
+    padding: 7px 12px 8px;
+    background: linear-gradient(rgba(255, 200, 120, .12), rgba(20, 6, 0, .5)), url("../img/medieval/oak.svg") center / 320px 160px;
+    border: 9px solid transparent;
+    border-image: url("../img/medieval/frame.svg") 40 / 14px / 3px stretch;
+    border-radius: 9px;
+    background-clip: border-box;
+    background-origin: border-box;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, .75);
+    transform: translateY(-45%);
+    transform-origin: var(--hook) calc(-1 * var(--chain) - 14px);
+    transition: transform 190ms ease-in;
+}
+
+.open > .tool-card .sign
+{
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+    animation: swing 1.25s;
+}
+
+.sign::before,
+.sign::after
+{
+    content: "";
+    position: absolute;
+    left: calc(var(--hook) - var(--spread) - 5px);
+    bottom: calc(100% + 1px);
+    width: 10px;
+    height: calc(var(--chain) + 14px);
+    background: url("../img/medieval/chain.svg") bottom / 10px 16px repeat-y;
+}
+
+.sign::after { left: calc(var(--hook) + var(--spread) - 5px); }
+
+/* Drops, and then swings less and less */
+@keyframes swing
+{
+    0% { transform: translateY(-75%) rotate(0); animation-timing-function: cubic-bezier(.4, 0, .8, .6); }
+    14% { transform: translateY(5px) rotate(calc(5deg * var(--swing, 1))); animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
+    20% { transform: translateY(-2px) rotate(calc(5.8deg * var(--swing, 1))); animation-timing-function: ease-in-out; }
+    36% { transform: translateY(0) rotate(calc(-4deg * var(--swing, 1))); animation-timing-function: ease-in-out; }
+    52% { transform: rotate(calc(2.6deg * var(--swing, 1))); animation-timing-function: ease-in-out; }
+    68% { transform: rotate(calc(-1.5deg * var(--swing, 1))); animation-timing-function: ease-in-out; }
+    84% { transform: rotate(calc(.7deg * var(--swing, 1))); animation-timing-function: ease-in-out; }
+    100% { transform: none; }
 }
 
 .tool-card label,
@@ -356,7 +416,8 @@ a:focus-visible,
     border-radius: 50%;
 }
 
-/* Less room next to the bar: two rows, or four if the window is almost square. The plaques open to the left. */
+/* Less room next to the bar: two rows, or four if the window is almost square. The
+   signs hang to the left, from an iron arm. */
 @media screen and (orientation: landscape) and (max-aspect-ratio: 33/20),
     screen and (orientation: landscape) and (max-height: 480px) and (max-aspect-ratio: 2/1)
 {
@@ -364,11 +425,49 @@ a:focus-visible,
 
     .tool-card
     {
-        top: 0;
-        right: 100%;
-        border-width: 0 8px 0 0;
-        border-radius: 8px 14px 14px 8px;
+        --chain: 26px;
+        --hook: 50%;
+        --spread: 34%;
+        left: auto;
+        right: calc(100% + 4px);
+        top: calc(50% - 3px);
+        padding-top: calc(var(--chain) - 4px);
+        transform: none;
     }
+
+    .tool-card::before
+    {
+        content: "";
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: 2%;
+        right: -12px;
+        height: 7px;
+        background:
+            radial-gradient(circle at 4px 3px, #ffe9a0, #e2ab46 45%, #7a4312 75%) left / 11px 100% no-repeat,
+            linear-gradient(#ffdc92, #c28a30 45%, #5a3610);
+        border-radius: 5px;
+        box-shadow: 0 0 0 1.5px #1a0c05, 0 3px 8px rgba(0, 0, 0, .6);
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 160ms ease-in;
+    }
+
+    .open > .tool-card::before
+    {
+        transform: none;
+        transition: transform 160ms cubic-bezier(.2, .8, .4, 1);
+    }
+
+    /* Past the medallions to the left, behind which the arm runs */
+    .tool > .tool-card { right: calc(100% + (var(--tool-rows) - 4) / -2 * (var(--tool) + var(--tool-gap)) + 4px); }
+    .tool > .tool-card::before { right: calc((var(--tool-rows) - 4) / 2 * (var(--tool) + var(--tool-gap)) - 12px); }
+
+    .sign { transform-origin: 50% calc(4px - var(--chain)); }
+
+    .sign::before,
+    .sign::after { height: calc(var(--chain) - 5px); }
 }
 
 @media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
