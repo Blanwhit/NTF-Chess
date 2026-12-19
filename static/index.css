@@ -411,7 +411,8 @@ b
     margin: max(4vh, 24px) auto;
     padding: 34px 38px 26px;
     width: min(92vw, 78rem);
-    columns: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     column-gap: 92px;
     animation: open-book 700ms cubic-bezier(.2, .9, .3, 1);
 }
@@ -468,12 +469,11 @@ b
     color: var(--vermilion);
     text-shadow: 0 1px 0 rgba(255, 236, 190, .8);
     background: url("img/medieval/rule.svg") center bottom / min(100%, 300px) 28px no-repeat;
-    break-after: avoid;
 }
 
 .title ~ .title
 {
-    break-before: column;
+    margin-top: 1em;
 }
 
 .clear-text
@@ -483,7 +483,6 @@ b
     font-size: 1.8rem;
     line-height: 1.18;
     text-wrap: pretty;
-    break-inside: avoid;
 }
 
 /* Illuminated initial */
@@ -520,6 +519,103 @@ b
     width: 1.05em;
     height: 1em;
     background: url("img/medieval/heart.svg") center / contain no-repeat;
+}
+
+.points
+{
+    width: 100%;
+    margin-bottom: 1.3rem;
+    border-collapse: collapse;
+    font-size: 1.8rem;
+    line-height: 1.1;
+    cursor: text;
+}
+
+.points th,
+.points td
+{
+    padding: .2em .3em;
+    text-align: left;
+    border-bottom: 1px solid rgba(152, 96, 28, .5);
+}
+
+.points th
+{
+    font-weight: 400;
+    color: var(--vermilion);
+    border-bottom: 2px solid var(--gold);
+}
+
+.points th:last-child,
+.points td:last-child
+{
+    text-align: right;
+}
+
+/* The puzzle, on a small copy of the board */
+.puzzle-board
+{
+    position: relative; /* above the shadow of the fold */
+    display: grid;
+    grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+    box-sizing: border-box;
+    width: min(100%, 29rem);
+    aspect-ratio: 1;
+    margin: .4rem auto 1.3rem;
+    border: 4px solid #4a2510;
+    outline: 1px solid var(--gold);
+    background: repeating-conic-gradient(#7d3a1e 0 25%, #f0d5a2 0 50%) 0 0 / 25% 25%;
+    box-shadow: 0 3px 9px rgba(40, 16, 2, .55);
+}
+
+.puzzle-board img
+{
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    filter: drop-shadow(0 1px 1px rgba(30, 10, 0, .6));
+}
+
+.ranks,
+.files
+{
+    display: grid;
+    font-size: 1.1rem;
+    line-height: 1;
+    color: #7c3419;
+}
+
+.ranks
+{
+    grid-area: 1 / 1 / 9 / 2;
+    grid-template-rows: repeat(8, 1fr);
+    padding: 1px 2px;
+}
+
+.files
+{
+    grid-area: 8 / 1 / 9 / 9;
+    grid-template-columns: repeat(8, 1fr);
+    align-items: end;
+    text-align: right;
+    padding: 1px 2px;
+}
+
+.ranks i:nth-child(even),
+.files i:nth-child(odd)
+{
+    color: #f0bd78;
+}
+
+.solution
+{
+}
+
+.solution summary
+{
+    color: var(--lapis);
+    cursor: pointer;
 }
 
 .text-hover
@@ -670,7 +766,7 @@ b
 {
     .modal-content
     {
-        columns: auto;
+        display: block;
         padding: 26px 14px 14px;
     }
 
@@ -679,10 +775,9 @@ b
         display: none;
     }
 
-    .title ~ .title
+    .modal-content > div + div
     {
-        break-before: auto;
-        margin-top: 1.1em;
+        margin-top: 4rem;
     }
 
     .title

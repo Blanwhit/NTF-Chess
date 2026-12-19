@@ -50,32 +50,67 @@
     <div id="help-modal" class="modal">
         <div class="modal-content parchment">
             <span class="close">&times;</span>
-            <h2 class="title"><span class="text-hover">How to Play</span></h2>
-            <p class="clear-text"><span class="text-hover">NTF Chess is a variant of chess where altruistic actions are
-                    rewarded in-game.</span></p>
-            <p class="clear-text"><span class="text-hover">Each piece has the same movement as in standard chess. The
-                    game ends
-                    when one player captures the other player's king, and the altruism points accumulated by players,
-                    which are shown by the Altruism Bar, are counted.</span></p>
-            <br>
-            <ul>
-                <li class="clear-text"><span class="text-hover">The game starts with 0 altruism points for both
-                        players.</span></li>
-                <li class="clear-text"><span class="text-hover">There should be some other notes here.</span></li>
-            </ul>
-            <h2 class="title"><span class="text-hover">About the Project</span></h2>
-            <p class="clear-text"><span class="text-hover">NTF chess is being developed by a group of <a
-                        class="subtle-link" href="https://non-trivial.org">Non-Trivial</a> finalists,
-                    who hoped to create an Effective Altruism-themed chess variant for Non-Trivial members to
-                    enjoy.</span></p>
-            <p class="clear-text"><span class="text-hover">It was developed by <a class="subtle-link"
-                        href="https://github.com/Blanwhit/NTF-Chess/graphs/contributors">this awesome group</a>,
-                    and the game is open-source, with the source code available on <a class="subtle-link"
-                        href="https://github.com/Blanwhit/NTF-Chess">Github</a></span>.</p>
-            <p class="clear-text"><span class="text-hover">Lorem ipsum dolor sit amet consectetur <a href="https://google.com"
-                        class="subtle-link">Text</a> adipisicing elit.
-                    Eius, iure!</span></p>
-            <br>
+            <div>
+                <h2 class="title"><span class="text-hover">How to Play</span></h2>
+                <p class="clear-text"><span class="text-hover">NTF Chess is a variant of chess that rewards altruism. The pieces
+                        move as in standard chess, but there are two ways to win:</span></p>
+                <ul>
+                    <li class="clear-text"><span class="text-hover">Checkmate the other player's king.</span></li>
+                    <li class="clear-text"><span class="text-hover">Bring the lightning on the Altruism Bar to your own king,
+                            which takes about 7.9 altruism points.</span></li>
+                </ul>
+                <p class="clear-text"><span class="text-hover">Both players share the bar, and it starts at 0 in the middle. Your
+                        points pull the lightning towards your king. Points you lose push it towards your opponent's.</span></p>
+                <table class="points">
+                    <tr><th scope="col">Your move</th><th scope="col">Points</th></tr>
+                    <tr><td>Promote a pawn, always to a queen</td><td>+6</td></tr>
+                    <tr><td>Castle queenside</td><td>+2</td></tr>
+                    <tr><td>Castle kingside</td><td>+1.5</td></tr>
+                    <tr><td>Give check</td><td>−0.1</td></tr>
+                    <tr><td>Take a pawn</td><td>−0.25</td></tr>
+                    <tr><td>Take a knight or bishop</td><td>−1</td></tr>
+                    <tr><td>Take a rook</td><td>−2</td></tr>
+                    <tr><td>Take a queen</td><td>−4</td></tr>
+                </table>
+                <p class="clear-text"><span class="text-hover">Luck makes each change up to a quarter bigger or smaller. If a move also
+                        ends the game by checkmate or a draw, that result counts.</span></p>
+                <p class="clear-text"><span class="text-hover">Taking a pawn en passant is free. Every other capture helps your opponent,
+                        so giving up a piece can win you the game.</span></p>
+            </div>
+            <div>
+                <h2 class="title"><span class="text-hover">A Puzzle</span></h2>
+                <p class="clear-text"><span class="text-hover">White moves and wins by altruism within two moves. The lightning is
+                        0.81 points towards White.</span></p>
+                <div class="puzzle-board" role="img" aria-label="White: king f2, bishop c5, pawns a7, b3 and c4. Black: king b7, bishop d1, pawns c6 and f3.">
+                    <div class="ranks"><i>8</i><i>7</i><i>6</i><i>5</i><i>4</i><i>3</i><i>2</i><i>1</i></div>
+                    <div class="files"><i>a</i><i>b</i><i>c</i><i>d</i><i>e</i><i>f</i><i>g</i><i>h</i></div>
+                    <img src="static/img/chesspieces/wikipedia/wP.png" alt="" style="grid-area: 2 / 1">
+                    <img src="static/img/chesspieces/wikipedia/bK.png" alt="" style="grid-area: 2 / 2">
+                    <img src="static/img/chesspieces/wikipedia/bP.png" alt="" style="grid-area: 3 / 3">
+                    <img src="static/img/chesspieces/wikipedia/wB.png" alt="" style="grid-area: 4 / 3">
+                    <img src="static/img/chesspieces/wikipedia/wP.png" alt="" style="grid-area: 5 / 3">
+                    <img src="static/img/chesspieces/wikipedia/wP.png" alt="" style="grid-area: 6 / 2">
+                    <img src="static/img/chesspieces/wikipedia/bP.png" alt="" style="grid-area: 6 / 6">
+                    <img src="static/img/chesspieces/wikipedia/wK.png" alt="" style="grid-area: 7 / 6">
+                    <img src="static/img/chesspieces/wikipedia/bB.png" alt="" style="grid-area: 8 / 4">
+                </div>
+                <details class="solution">
+                    <summary class="clear-text">Show the solution</summary>
+                    <p class="clear-text"><span class="text-hover">Promote the a-pawn to a queen (a8=Q+) for about 6 points. If
+                            the king takes her, White gets about 4 more and wins. If the king goes to c7 instead, move the
+                            queen to c8 (Qc8+), where he has to take her. In standard chess, this would only give the queen
+                            away.</span></p>
+                </details>
+                <h2 class="title"><span class="text-hover">About the Project</span></h2>
+                <p class="clear-text"><span class="text-hover">NTF chess is being developed by a group of <a
+                            class="subtle-link" href="https://non-trivial.org">Non-Trivial</a> finalists,
+                        who hoped to create an Effective Altruism-themed chess variant for Non-Trivial members to
+                        enjoy.</span></p>
+                <p class="clear-text"><span class="text-hover">It was developed by <a class="subtle-link"
+                            href="https://github.com/Blanwhit/NTF-Chess/graphs/contributors">this awesome group</a>,
+                        and the game is open-source, with the source code available on <a class="subtle-link"
+                            href="https://github.com/Blanwhit/NTF-Chess">Github</a></span>.</p>
+            </div>
         </div>
     </div>
     <div class="film" aria-hidden="true"></div>
