@@ -1,6 +1,6 @@
 import { updateAltruismScore } from "./altruism.js";
 import { createBoard } from "./board.js";
-import { WINNING_SCORE, createMoveHints, moveLightning } from "./shared.js";
+import { WINNING_SCORE, createMoveHints, isAltruisticMate, moveLightning } from "./shared.js";
 
 let board = null
 const game = new Chess()
@@ -216,6 +216,7 @@ function handleGameOver ( result, loser, altruism_score )
     // d50 - Draw by 50-move rule
     // dim - Draw by insufficient material
     // ds - Draw by stalemate
+    // dm - Draw as a checkmate also made the checkmated player win by altruism
     // TODO: Add a draw offering and a resign button
 
     var winner = [ "Black", "White" ][ +( loser === "b" ) ]
@@ -226,7 +227,8 @@ function handleGameOver ( result, loser, altruism_score )
         "dr": `Draw by threefold repetition with an altruism score of ${altruism_score.toFixed(2)}.`,
         "d50": `Draw by the 50-move rule with an altruism score of ${altruism_score.toFixed(2)}.`,
         "dim": `Draw by insufficient material with an altruism score of ${altruism_score.toFixed(2)}.`,
-        "ds": `Draw by stalemate with an altruism score of ${altruism_score.toFixed(2)}.`
+        "ds": `Draw by stalemate with an altruism score of ${altruism_score.toFixed(2)}.`,
+        "dm": `Draw: ${winner} wins by checkmate and ${winner === "White" ? "Black" : "White"} by altruism on the same move.`
     };
     console.log(gameOverMessages[result])
     // On one screen, whoever wins is there to hear it
@@ -251,8 +253,15 @@ function getStatusMessage(altruism_score)
     var status = ""
     let moveColor = ( game.turn() === "b" ) ? "Black" : "White";
 
+    // checkmate that also brought the lightning to the king it is against?
+    if ( isAltruisticMate( game, altruism_score ) )
+    {
+        status = "Game over, drawn position"
+        handleGameOver( "dm", game.turn(), altruism_score )
+    }
+
     // checkmate?
-    if ( game.in_checkmate() )
+    else if ( game.in_checkmate() )
     {
         status = `Game over, ${moveColor} is in checkmate.`;
         handleGameOver( "c", game.turn(), altruism_score )

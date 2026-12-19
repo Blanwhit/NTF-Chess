@@ -363,57 +363,51 @@ a:focus-visible,
 .tool-card label
 {
     flex-direction: column;
-    gap: 8px;
-    width: 160px;
+    gap: 5px;
+    width: 180px;
 }
 
+/* A handle of turned oak in a groove with ten notches, which is carved into the sign */
 .tool-card input
 {
-    --filled: linear-gradient(90deg, #b8321f, #ffb84a) 0 / calc(var(--level) * (100% - 20px) + 10px) 100% no-repeat #1a0c05;
     appearance: none;
-    width: 100%;
-    height: 24px;
+    width: 180px;
+    height: 36px;
     margin: 0;
-    background: none;
+    background: url("../img/medieval/groove.svg") center / 100% 100% no-repeat;
+    border: none;
+    border-radius: 4px;
     box-shadow: none;
-    cursor: pointer;
+    cursor: grab;
 }
 
-.tool-card input::-webkit-slider-runnable-track
-{
-    height: 8px;
-    background: var(--filled);
-    border-radius: 4px;
-    box-shadow: 0 0 0 1.5px #c28a30;
-}
+.tool-card input:active { cursor: grabbing; }
 
-.tool-card input::-moz-range-track
-{
-    height: 8px;
-    background: var(--filled);
-    border-radius: 4px;
-    box-shadow: 0 0 0 1.5px #c28a30;
-}
+.tool-card input::-webkit-slider-runnable-track { height: 36px; }
+.tool-card input::-moz-range-track { height: 36px; background: none; }
 
 .tool-card input::-webkit-slider-thumb
 {
     appearance: none;
     width: 20px;
-    height: 20px;
-    margin-top: -6px;
-    background: radial-gradient(circle at 38% 30%, #fff0b8, #e2ab46 50%, #93490d);
-    border: 2px solid #1a0c05;
-    border-radius: 50%;
+    height: 28px;
+    margin-top: 2px;
+    background: url("../img/medieval/handle.svg") center / 100% 100% no-repeat;
+    border: none;
+    border-radius: 3px;
+    box-shadow: 0 3px 4px rgba(0, 0, 0, .65);
 }
 
+/* Firefox puts it in the middle */
 .tool-card input::-moz-range-thumb
 {
-    box-sizing: border-box;
     width: 20px;
-    height: 20px;
-    background: radial-gradient(circle at 38% 30%, #fff0b8, #e2ab46 50%, #93490d);
-    border: 2px solid #1a0c05;
-    border-radius: 50%;
+    height: 28px;
+    background: url("../img/medieval/handle.svg") center / 100% 100% no-repeat;
+    border: none;
+    border-radius: 3px;
+    box-shadow: 0 3px 4px rgba(0, 0, 0, .65);
+    transform: translateY(-2px);
 }
 
 /* Less room next to the bar: two rows, or four if the window is almost square. The

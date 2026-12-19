@@ -3,6 +3,12 @@
 // Altruism points that win the game. The puzzles in puzzle-library.js depend on it.
 export const WINNING_SCORE = 28.3 / 3.6
 
+// Whether a player is checkmated, but wins by altruism with the same move. That is a draw.
+export function isAltruisticMate ( game, score )
+{
+    return game.in_checkmate() && ( game.turn() === "w" ? score : -score ) >= WINNING_SCORE
+}
+
 // Moves the lightning to a score, and writes the score above the bar. At the winning score its outline meets
 // the circle around a king, which is --reach from the middle of the bar (see index.css).
 export function moveLightning ( lightning, score )

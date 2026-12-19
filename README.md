@@ -59,7 +59,7 @@ The purpose of the game is to checkmate the opponent's king. This happens when t
 
 The main difference between NTF Chess and regular chess is the altruism scale. Players can contribute to the altruism scale by sacrificing pieces and helping their opponents. If the lightning bolt on the altruism scale reaches the opponent's king, then the player will win the game.
 
-However, players can still win through checkmate, adding a layer of complexity to the game.
+However, players can still win through checkmate, adding a layer of complexity to the game. If a checkmate also makes the other player win by altruism on the same move, the game is a draw.
 
 **Changing the Site:**
 
