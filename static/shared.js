@@ -1,17 +1,23 @@
 // What the game and the puzzle in How to Play have in common
 
-// How far the lightning moves for each point, and how far it is from the middle when its outline
-// meets the circle around a king, which wins the game. Both are in --u, which is an 80th of the bar.
-const LIGHTNING_STEP = 3.6
-const LIGHTNING_REACH = 28.3
-export const WINNING_SCORE = LIGHTNING_REACH / LIGHTNING_STEP
+// Altruism points that win the game. The puzzles in puzzle-library.js depend on it.
+export const WINNING_SCORE = 28.3 / 3.6
 
+// Moves the lightning to a score, and writes the score above the bar. At the winning score its outline meets
+// the circle around a king, which is --reach from the middle of the bar (see index.css).
 export function moveLightning ( lightning, score )
 {
     // Touches a king if the game is won, and leaves a gap that can be seen if it is only close
-    const won = Math.abs( score ) >= WINNING_SCORE
-    const distance = won ? LIGHTNING_REACH + 0.2 : Math.min( Math.abs( score ) * LIGHTNING_STEP, LIGHTNING_REACH - 0.3 )
-    lightning.style.transform = `translateX(calc(-50% - ${Math.sign( score ) * distance} * var(--u)))`
+    const part = Math.abs( score ) / WINNING_SCORE
+    const distance = part >= 1 ? "(var(--reach, 28.3 * var(--u)) + .2 * var(--u))"
+        : `min(${part} * var(--reach, 28.3 * var(--u)), var(--reach, 28.3 * var(--u)) - .3 * var(--u))`
+    lightning.style.transform = `translateX(calc(-50% - ${Math.sign( score )} * ${distance}))`
+
+    const number = Math.abs( score ).toFixed( 2 ), text = lightning.parentElement.querySelector( ".bar-score" )
+    if ( !text ) return
+    const ahead = number === "0.00" ? "" : score > 0 ? "white" : "black"
+    text.textContent = { "": "", white: "+", black: "\u2212" }[ ahead ] + number
+    text.dataset.ahead = ahead // gives it the colour of that king
 }
 
 // Lit like stained glass

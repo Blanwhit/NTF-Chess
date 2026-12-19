@@ -4,9 +4,10 @@
 {
     --board: calc(68 * var(--u));
     --frame: calc(2.6 * var(--u));
-    --bar: calc(80 * var(--u));
-    --bar-top: calc(50vh - 47.5 * var(--u));
-    --board-top: calc(50vh - 34 * var(--u));
+    --bar: min(100 * var(--u), 100vw - 3 * var(--u));
+    --reach: calc(var(--bar) / 2 - 11.9 * var(--u)); /* of the lightning, until it touches a king */
+    --bar-top: calc(50vh - 45.3 * var(--u));
+    --board-top: calc(50vh - 32.8 * var(--u));
     --plate: max(4.6px, var(--u));
 }
 
@@ -224,14 +225,15 @@ body
         0 calc(1 * var(--u)) calc(2.4 * var(--u)) rgba(0, 0, 0, .7);
 }
 
-/* Notches, one for every two points */
+/* Notches, one for every two points from -6 to 6 */
 .bar-beam::after
 {
     content: "";
     position: absolute;
-    inset: 0 0 0 5.6%;
-    width: 88.8%;
-    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(226, 171, 70, .55) calc(10% - 1px) calc(10% + 1px), transparent calc(10% + 1px) 20%);
+    inset: 0 auto 0 50%;
+    width: calc(var(--reach) * 1.5265 + 2px);
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(90deg, rgba(226, 171, 70, .55) 0 2px, transparent 2px calc((100% - 2px) / 6));
     opacity: .7;
 }
 
@@ -251,7 +253,7 @@ body
         0 calc(.8 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .7);
 }
 
-.bar-king:first-of-type
+.bar-king-white
 {
     left: 0;
 }
@@ -307,6 +309,43 @@ body
     animation: halo 1.3s ease-out;
 }
 
+/* The score, above the bar, and what happens when the lightning gets to a king, under him */
+.bar-score,
+.bar-wins
+{
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--gold-bright);
+    text-shadow: 0 1px 2px #120805, 0 0 calc(1 * var(--u)) #120805;
+}
+
+.bar-score
+{
+    bottom: calc(100% + .1 * var(--u));
+    font-size: calc(4.5 * var(--u));
+    color: #fff0c4;
+    transition: color 550ms;
+}
+
+/* The colours of the circles behind the kings, light enough for the dark wall */
+.bar-score[data-ahead="white"] { color: #8fb2ff; }
+.bar-score[data-ahead="black"] { color: #ff8069; }
+
+.bar-wins
+{
+    top: calc(100% + .5 * var(--u));
+    left: calc(4.8 * var(--u));
+    font-size: var(--wins, calc(3 * var(--u)));
+}
+
+.bar-wins-black
+{
+    left: calc(100% - 4.8 * var(--u));
+}
+
 @keyframes blessed
 {
     18% { filter: brightness(1.7) drop-shadow(0 0 calc(3 * var(--u)) #ffb43c); transform: translateY(-50%) scale(1.12); }
@@ -325,7 +364,7 @@ body
     z-index: 100;
     left: 50%;
     top: var(--bar-top);
-    height: calc(10.4 * var(--u));
+    height: calc(9.8 * var(--u));
     transform: translateX(-50%);
     transition: transform 550ms cubic-bezier(.25, 1, .45, 1); /* never past its target, which may be a king */
 }
@@ -334,7 +373,7 @@ body
 .altruism_bar .lightning
 {
     z-index: auto;
-    top: 0;
+    top: calc(.3 * var(--u));
 }
 
 .lightning img
@@ -366,7 +405,7 @@ body
     position: absolute;
     z-index: 50;
     left: 50%;
-    top: calc(50vh + 38.4 * var(--u));
+    top: calc(50vh + 39.1 * var(--u));
     transform: translateX(-50%);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -376,7 +415,7 @@ body
 
 .actions .btn
 {
-    height: calc(8.8 * var(--u));
+    height: calc(8.5 * var(--u));
     padding: 0;
 }
 
@@ -567,6 +606,8 @@ b
 .puzzle > *
 {
     --u: 1.25cqw;
+    --reach: calc(28.1 * var(--u));
+    --wins: calc(3.6 * var(--u));
 }
 
 .puzzle-bar
@@ -576,13 +617,20 @@ b
     left: 0;
     top: 0;
     width: 100%;
+    margin: calc(5 * var(--u)) 0 calc(5.6 * var(--u));
     transform: none;
 }
 
-.puzzle-score
+/* On parchment */
+.puzzle .bar-score,
+.puzzle .bar-wins
 {
-    margin: .3em 0 .55em;
+    color: var(--ink);
+    text-shadow: none;
 }
+
+.puzzle .bar-score[data-ahead="white"] { color: var(--lapis); }
+.puzzle .bar-score[data-ahead="black"] { color: var(--vermilion); }
 
 .puzzle-board
 {
@@ -836,15 +884,17 @@ b
     :root
     {
         --board: min(52vh, 88vw);
-        --bar-top: 3.5vh;
-        --board-top: calc(3.5vh + 14 * var(--u) + var(--frame));
+        --bar: calc(80 * var(--u));
+        --wins: calc(3.6 * var(--u));
+        --bar-top: max(3.5vh, 4.8 * var(--u));
+        --board-top: calc(var(--bar-top) + 15.4 * var(--u) + var(--frame));
     }
 
     /* Too small to read on the frame, so the name plates go above and below it */
     :root:has(.player)
     {
         --plate: clamp(7.2px, 1.9 * var(--u), 9px);
-        --board-top: calc(3.5vh + 10.4 * var(--u) + 4 * var(--plate) + var(--frame));
+        --board-top: calc(var(--bar-top) + 10.4 * var(--u) + max(4 * var(--plate), 5 * var(--u)) + var(--frame));
     }
 
     .player-opponent { bottom: calc(100% - var(--board-top) + var(--frame) + .3 * var(--plate)); }

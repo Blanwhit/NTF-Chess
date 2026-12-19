@@ -27,7 +27,6 @@ function hideSolution ()
 const puzzle = createPuzzle( {
     container: byId( "myBoard" ),
     lightning: byId( "lightning" ),
-    scoreText: byId( "puzzle-score" ),
     // The effects and the windows of the chapel follow these
     onMove: ( { to, color, captured }, score, delta ) => window.dispatchEvent( new CustomEvent( "ntf:move", {
         detail: { to, colour: color, captured, score, delta }

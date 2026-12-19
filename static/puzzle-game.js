@@ -2,7 +2,7 @@
 // the game, but not the luck, so that it always goes the same way.
 import { updateAltruismScore } from "./altruism.js";
 import { createBoard } from "./board.js";
-import { WINNING_SCORE, createMoveHints, moveLightning } from "./shared.js";
+import { createMoveHints, moveLightning } from "./shared.js";
 
 const ANSWER_DELAY = 700
 const RETRY_DELAY = 1100
@@ -10,13 +10,6 @@ const SOLUTION_DELAY = 1000
 
 const squares = ( move ) => ( { from: move.slice( 0, 2 ), to: move.slice( 2, 4 ), promotion: "q" } )
 const sideName = ( side ) => ( side === "w" ? "White" : "Black" )
-
-export function describeScore ( score )
-{
-    if ( Math.abs( score ) >= WINNING_SCORE ) return `The lightning has reached ${score > 0 ? "White" : "Black"}'s king`
-    if ( Math.abs( score ) < 0.005 ) return "Neither side is ahead"
-    return `${score > 0 ? "White" : "Black"} is ${Math.abs( score ).toFixed( 2 )} points ahead`
-}
 
 // "1. a8=Q+ Kc7 2. Qc8+ Kxc8"
 export function writeSolution ( { fen, moves } )
@@ -34,7 +27,7 @@ export function writeSolution ( { fen, moves } )
 }
 
 // Settings:
-//   container, lightning, scoreText   elements
+//   container, lightning              elements
 //   onMove( move, score, change )     a move was played, by either side
 //   onTakeBack( score )               a wrong move was taken back
 //   onChange( what, detail )          what happened, for the texts around the board:
@@ -43,7 +36,7 @@ export function writeSolution ( { fen, moves } )
 //       right      { side }                 the other side is about to answer
 //       answer     { san, side, left }      it has answered
 //       end        { side, how, shown }     won by "checkmate" or "altruism"; `shown` if by the solution
-export function createPuzzle ( { container, lightning, scoreText, onMove, onTakeBack, onChange } )
+export function createPuzzle ( { container, lightning, onMove, onTakeBack, onChange } )
 {
     const game = new Chess()
     const showMoves = createMoveHints( container, game )
@@ -56,7 +49,6 @@ export function createPuzzle ( { container, lightning, scoreText, onMove, onTake
     {
         score = value
         moveLightning( lightning, score )
-        scoreText.textContent = describeScore( score )
     }
 
     // Runs after a pause, in which no piece can be picked up

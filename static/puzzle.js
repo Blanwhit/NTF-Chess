@@ -15,7 +15,6 @@ const texts = {
 const puzzle = createPuzzle( {
     container: document.getElementById( "puzzle-board" ),
     lightning: document.getElementById( "puzzle-lightning" ),
-    scoreText: document.getElementById( "puzzle-score" ),
     onMove ( move, score, change )
     {
         if ( Math.abs( change ) < 0.15 ) return // no more than a check

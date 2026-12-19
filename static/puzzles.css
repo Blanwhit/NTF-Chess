@@ -6,6 +6,7 @@
     /* The parchment is next to the board, which makes way for it if there is too little room */
     --panel: min(max(42 * var(--u), 15rem), 100vw - var(--whole) - 9 * var(--u));
     --shift: max(0px, var(--panel) + 4 * var(--u) - 50vw + var(--whole) / 2);
+    --bar: min(100 * var(--u), 100vw - 2 * var(--shift) - 3 * var(--u));
 }
 
 .board,
@@ -19,10 +20,11 @@
     position: absolute;
     z-index: 10;
     left: calc(50% - var(--shift) + var(--whole) / 2 + max(2 * var(--u), (50vw + var(--shift) - var(--whole) / 2 - var(--panel)) / 2));
-    top: calc(var(--board-top) + var(--board) / 2);
+    /* Between the words under the black king and the buttons */
+    top: calc(50vh + 3.4 * var(--u));
     transform: translateY(-50%);
     width: var(--panel);
-    max-height: calc(var(--board) + 2 * var(--frame));
+    max-height: calc(67.5 * var(--u));
     padding: clamp(6px, 1.6 * var(--u), 18px) clamp(6px, 1.8 * var(--u), 20px);
     overflow: auto;
     border-width: clamp(18px, 3.4 * var(--u), 34px);
@@ -69,11 +71,6 @@
 .puzzle-mood[data-mood="wrong"] { color: var(--vermilion); }
 .puzzle-mood[data-mood="solved"] { font-size: 1.5em; min-height: 1.74em; }
 
-.puzzle-points
-{
-    color: var(--ink-soft);
-}
-
 .puzzle-moves
 {
     margin: .25em 0;
@@ -83,19 +80,31 @@
 /* Little room: the solution takes the place of the other texts */
 @media screen and (max-aspect-ratio: 13/10), (max-height: 520px)
 {
-    .puzzle-panel.done :is(#puzzle-goal, .puzzle-points, h2),
-    .puzzle-mood[data-mood="wrong"] + .puzzle-points { display: none; }
+    .puzzle-panel.done :is(#puzzle-goal, h2) { display: none; }
     .puzzle-panel h1 { margin-bottom: .2em; padding-bottom: 0; font-size: 1.4em; background: none; }
     .puzzle-mood { margin: .3em 0 .2em; min-height: 0; }
     .puzzle-mood[data-mood="solved"] { font-size: 1.2em; min-height: 0; }
+}
+
+/* Almost square: the bar is as wide as the board, which has to leave room for the words under the kings */
+@media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
+{
+    :root
+    {
+        --board: calc(61 * var(--u));
+        --board-top: calc(50vh - 26 * var(--u));
+        --bar: calc(80 * var(--u));
+        --panel: min(max(36 * var(--u), 13rem), 100vw - var(--whole) / 2 - 47 * var(--u));
+    }
 }
 
 @media screen and (orientation: portrait)
 {
     :root
     {
-        --board: min(43vh, 88vw);
+        --board: min(42vh, 88vw);
         --shift: 0px;
+        --bar: calc(80 * var(--u));
         --button: clamp(40px, 6.4vh, 76px);
     }
 

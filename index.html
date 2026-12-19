@@ -36,12 +36,15 @@
     <div class="altruism_bar" data-stage>
         <div class="bar-beam"></div>
         <div class="lightning" id="lightning">
-            <div class="glow"><img src="static/img/lightning.png" alt=""></div>
-            <div class="glow bright"><img src="static/img/lightning.png" alt=""></div>
-            <img src="static/img/lightning.png">
+            <div class="glow"><img src="static/img/medieval/bolt.svg" alt=""></div>
+            <div class="glow bright"><img src="static/img/medieval/bolt.svg" alt=""></div>
+            <img src="static/img/medieval/bolt.svg">
         </div>
         <span class="bar-king bar-king-white"><img src="static/img/chesspieces/wikipedia/wK.png" alt=""></span>
         <span class="bar-king bar-king-black"><img src="static/img/chesspieces/wikipedia/bK.png" alt=""></span>
+        <span class="bar-score">0.00</span>
+        <span class="bar-wins bar-wins-white">White wins</span>
+        <span class="bar-wins bar-wins-black">Black wins</span>
     </div>
     <div class="actions">
         <button class="login_btn btn" id="login_btn">Log In</button>
@@ -62,7 +65,8 @@
                             which takes about 7.9 altruism points.</span></li>
                 </ul>
                 <p class="clear-text"><span class="text-hover">Both players share the bar, and it starts at 0 in the middle. Your
-                        points pull the lightning towards your king. Points you lose push it towards your opponent's.</span></p>
+                        points pull the lightning towards your king. Points you lose push it towards your opponent's. The
+                        number above it is the score: plus is good for White, minus for Black.</span></p>
                 <table class="points">
                     <tr><th scope="col">Your move</th><th scope="col">Points</th></tr>
                     <tr><td>Promote a pawn, always to a queen</td><td>+6</td></tr>
@@ -84,17 +88,19 @@
                 <p class="clear-text"><span class="text-hover">White moves and wins by altruism within two moves. Drag a piece, or click it
                         and then its destination. There is no luck in this puzzle.</span></p>
                 <div class="puzzle">
-                    <div class="altruism_bar puzzle-bar" aria-hidden="true">
+                    <div class="altruism_bar puzzle-bar">
                         <div class="bar-beam"></div>
                         <div class="lightning" id="puzzle-lightning">
-                            <div class="glow"><img src="static/img/lightning.png" alt=""></div>
-                            <div class="glow bright"><img src="static/img/lightning.png" alt=""></div>
-                            <img src="static/img/lightning.png" alt="">
+                            <div class="glow"><img src="static/img/medieval/bolt.svg" alt=""></div>
+                            <div class="glow bright"><img src="static/img/medieval/bolt.svg" alt=""></div>
+                            <img src="static/img/medieval/bolt.svg" alt="">
                         </div>
                         <span class="bar-king bar-king-white"><img src="static/img/chesspieces/wikipedia/wK.png" alt=""></span>
                         <span class="bar-king bar-king-black"><img src="static/img/chesspieces/wikipedia/bK.png" alt=""></span>
+                        <span class="bar-score">0.00</span>
+                        <span class="bar-wins bar-wins-white">White wins</span>
+                        <span class="bar-wins bar-wins-black">Black wins</span>
                     </div>
-                    <p class="puzzle-score" id="puzzle-score"></p>
                     <div class="puzzle-board" id="puzzle-board" role="group" aria-label="White: king f2, bishop c5, pawns a7, b3 and c4. Black: king b7, bishop d1, pawns c6 and f3."></div>
                     <p class="puzzle-message"><span id="puzzle-message" role="status"></span>
                         <button type="button" class="puzzle-restart" id="puzzle-restart" hidden>Start again</button></p>
