@@ -52,7 +52,8 @@
     // Rejects with type "unavailable-id" if another browser already holds the ID
     function openPeer(id) {
         return new Promise((resolve, reject) => {
-            const peer = id ? new Peer(id) : new Peer();
+            // Without an ID, PeerJS would spend a request on asking for one, and the service limits those
+            const peer = new Peer(id ?? crypto.randomUUID());
             let opened = false;
             const timer = setTimeout(() => fail(new Error("Timed out reaching the PeerJS service")), TIMEOUT);
 
@@ -202,7 +203,7 @@
     // Keeps a hosted room listed in whichever lobby is currently up
     async function advertise(host) {
         let backoff = createBackoff();
-        while (!leaving) {
+        while (!leaving && !host.closed) {
             try {
                 if (!lobby) await openLobby();
             }
@@ -240,6 +241,7 @@
             this.game = game;
             this.members = new Set();
             this.onPlayersChanged = () => {};
+            this.closed = false;
             peer.on("connection", (conn) => {
                 closeWhenLost(conn);
                 const client = {
@@ -348,6 +350,7 @@
             const { players, gameStarted } = this.game;
             if (players.includes(client.userId)) {
                 this.members.add(client);
+                client.emit("game_update", this.game.game); // a move may have been lost with the connection
                 if (this.setName(client, name)) this.emitToRoom("player_joined", this.game);
             }
             else if (!gameStarted && lastGame.gameStarted && lastGame.players.includes(client.userId)) {
@@ -489,6 +492,14 @@
                 gameStarted: false,
             });
             const self = { userId: this.userId, emit: (event, data) => this.receive(event, data) };
+            // Someone else has the room since we lost touch with the PeerJS service, so join them there
+            peer.on("error", (error) => {
+                if (error.type !== "unavailable-id" || host.members.size > 1 || peer.destroyed) return;
+                host.closed = true;
+                this.send = null;
+                peer.destroy();
+                this.enter(room, "resume");
+            });
             this.attach((event, args) => host.handle(self, event, args), firstEvent);
             advertise(host);
         }
