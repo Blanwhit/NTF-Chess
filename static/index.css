@@ -369,9 +369,9 @@ body
     top: calc(50vh + 38.4 * var(--u));
     transform: translateX(-50%);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: calc(1.8 * var(--u));
-    width: min(96vw, calc(96 * var(--u)));
+    width: min(96vw, calc(128 * var(--u)));
 }
 
 .actions .btn
@@ -858,14 +858,23 @@ b
     .actions
     {
         top: calc(var(--board-top) + var(--board) + var(--below, 7 * var(--u)));
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 1.1vh;
-        width: 80vw;
+        width: 92vw;
     }
 
     .actions .btn
     {
         height: clamp(44px, 7.2vh, 84px);
-        font-size: clamp(22px, 3.6vh, 42px);
+        font-size: min(5.4vw, 3.6vh, 42px);
+    }
+}
+
+/* Almost square */
+@media screen and (orientation: landscape) and (max-aspect-ratio: 13/10)
+{
+    .actions .btn
+    {
+        font-size: calc(3.5 * var(--u));
     }
 }

@@ -1,0 +1,126 @@
+/* The Puzzles page: the board of the game, with a parchment about the puzzle next to it */
+
+:root
+{
+    --whole: calc(var(--board) + 2 * var(--frame));
+    /* The parchment is next to the board, which makes way for it if there is too little room */
+    --panel: min(max(42 * var(--u), 15rem), 100vw - var(--whole) - 9 * var(--u));
+    --shift: max(0px, var(--panel) + 4 * var(--u) - 50vw + var(--whole) / 2);
+}
+
+.board,
+.altruism_bar
+{
+    left: calc(50% - var(--shift));
+}
+
+.puzzle-panel
+{
+    position: absolute;
+    z-index: 10;
+    left: calc(50% - var(--shift) + var(--whole) / 2 + max(2 * var(--u), (50vw + var(--shift) - var(--whole) / 2 - var(--panel)) / 2));
+    top: calc(var(--board-top) + var(--board) / 2);
+    transform: translateY(-50%);
+    width: var(--panel);
+    max-height: calc(var(--board) + 2 * var(--frame));
+    padding: clamp(6px, 1.6 * var(--u), 18px) clamp(6px, 1.8 * var(--u), 20px);
+    overflow: auto;
+    border-width: clamp(18px, 3.4 * var(--u), 34px);
+    border-image-width: clamp(22px, 4 * var(--u), 40px);
+    font-size: clamp(1.05rem, 2.9 * var(--u), 2.1rem);
+    line-height: 1.16;
+    text-align: center;
+    text-wrap: pretty;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-soft) transparent;
+}
+
+.puzzle-panel h1
+{
+    margin-bottom: .35em;
+    padding-bottom: .75em;
+    font-size: 1.75em;
+    line-height: 1;
+    color: var(--vermilion);
+    background: url("img/medieval/rule.svg") center bottom / min(100%, 9em) .65em no-repeat;
+}
+
+.puzzle-panel small
+{
+    font-size: .6em;
+    color: var(--ink-soft);
+}
+
+.puzzle-panel h2
+{
+    margin-top: .7em;
+    font-size: 1.25em;
+    color: var(--vermilion);
+}
+
+.puzzle-mood
+{
+    margin: .7em 0 .5em;
+    min-height: 2.32em;
+    font-size: 1.12em;
+    color: var(--lapis);
+}
+
+.puzzle-mood[data-mood="wrong"] { color: var(--vermilion); }
+.puzzle-mood[data-mood="solved"] { font-size: 1.5em; min-height: 1.74em; }
+
+.puzzle-points
+{
+    color: var(--ink-soft);
+}
+
+.puzzle-moves
+{
+    margin: .25em 0;
+    user-select: text;
+}
+
+/* Little room: the solution takes the place of the other texts */
+@media screen and (max-aspect-ratio: 13/10), (max-height: 520px)
+{
+    .puzzle-panel.done :is(#puzzle-goal, .puzzle-points, h2),
+    .puzzle-mood[data-mood="wrong"] + .puzzle-points { display: none; }
+    .puzzle-panel h1 { margin-bottom: .2em; padding-bottom: 0; font-size: 1.4em; background: none; }
+    .puzzle-mood { margin: .3em 0 .2em; min-height: 0; }
+    .puzzle-mood[data-mood="solved"] { font-size: 1.2em; min-height: 0; }
+}
+
+@media screen and (orientation: portrait)
+{
+    :root
+    {
+        --board: min(43vh, 88vw);
+        --shift: 0px;
+        --button: clamp(40px, 6.4vh, 76px);
+    }
+
+    .actions
+    {
+        top: auto;
+        bottom: 1.5vh;
+    }
+
+    .actions .btn
+    {
+        height: var(--button);
+    }
+
+    .puzzle-panel
+    {
+        left: 4vw;
+        top: calc(var(--board-top) + var(--board) + var(--frame) + 1.2vh);
+        bottom: calc(2 * var(--button) + 4 * 1.1vh);
+        transform: none;
+        width: 92vw;
+        max-height: none;
+        padding: 0 6px;
+        border-width: 18px;
+        border-image-width: 22px;
+        font-size: clamp(1.05rem, min(2.3vh, 4.6vw), 2rem);
+    }
+}

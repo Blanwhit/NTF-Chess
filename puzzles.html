@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="static/img/favicon.png">
+    <title>NTF Chess Puzzles</title>
+    <link rel="modulepreload" href="static/medieval/sanctuary.js">
+    <link rel="modulepreload" href="static/medieval/chapel-plan.js">
+    <link rel="modulepreload" href="static/altruism.js">
+    <link rel="modulepreload" href="static/board.js">
+    <link rel="modulepreload" href="static/shared.js">
+    <link rel="modulepreload" href="static/puzzle-game.js">
+    <link rel="modulepreload" href="static/puzzle-library.js">
+    <link rel="stylesheet" href="static/reset.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jacquard+24&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="static/chessboard-1.0.0.css">
+    <link rel="stylesheet" href="static/medieval/medieval.css">
+    <link rel="stylesheet" href="static/index.css">
+    <link rel="stylesheet" href="static/puzzles.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="board board_frame"></div>
+        <div id="myBoard" class="board main_board"></div>
+    </div>
+    <div class="altruism_bar" data-stage>
+        <div class="bar-beam"></div>
+        <div class="lightning" id="lightning">
+            <div class="glow"><img src="static/img/lightning.png" alt=""></div>
+            <div class="glow bright"><img src="static/img/lightning.png" alt=""></div>
+            <img src="static/img/lightning.png" alt="">
+        </div>
+        <span class="bar-king bar-king-white"><img src="static/img/chesspieces/wikipedia/wK.png" alt=""></span>
+        <span class="bar-king bar-king-black"><img src="static/img/chesspieces/wikipedia/bK.png" alt=""></span>
+    </div>
+    <main class="puzzle-panel parchment" id="puzzle-panel">
+        <h1><span id="puzzle-title">Puzzle</span> <small id="puzzle-count"></small></h1>
+        <p id="puzzle-goal"></p>
+        <p class="puzzle-mood" id="puzzle-message" role="status"></p>
+        <p class="puzzle-points" id="puzzle-score"></p>
+        <div id="puzzle-solution" hidden>
+            <h2>Solution</h2>
+            <p class="puzzle-moves" id="puzzle-moves"></p>
+            <p id="puzzle-result"></p>
+        </div>
+    </main>
+    <nav class="actions">
+        <a class="btn" href="./">Singleplayer</a>
+        <button class="btn" id="restart_btn">Start Again</button>
+        <button class="btn" id="solution_btn">Show Solution</button>
+        <button class="btn" id="next_btn">Next Puzzle</button>
+    </nav>
+    <div class="film" aria-hidden="true"></div>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.2/chess.js"
+        integrity="sha384-s3XgLpvmHyscVpijnseAmye819Ee3yaGa8NxstkJVyA6nuDFjt59u1QvuEl/mecz"
+        crossorigin="anonymous"></script>
+    <script type="module" src="static/medieval/effects.js"></script>
+    <script type="module" src="static/puzzles.js"></script>
+</body>
+
+</html>
