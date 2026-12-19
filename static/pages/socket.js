@@ -340,7 +340,9 @@
             const isWhite = client.userId === game.white;
             if ((game.game.status.includes("White to move") && isWhite) ||
                 (game.game.status.includes("Black to move") && !isWhite)) {
-                game.game = { status: String(data.status), board: String(data.board) };
+                // Pages loaded before the score was shared do not send it
+                const score = Number.isFinite(data.score) ? data.score : game.game.score;
+                game.game = { status: String(data.status), board: String(data.board), score };
                 this.emitToRoom("game_update", game.game);
             }
         }
@@ -488,7 +490,7 @@
             const host = new RoomHost(peer, this.lastGame ? clone(this.lastGame) : {
                 room,
                 players: [],
-                game: { status: "White to move", board: "start" },
+                game: { status: "White to move", board: "start", score: 0 },
                 gameStarted: false,
             });
             const self = { userId: this.userId, emit: (event, data) => this.receive(event, data) };

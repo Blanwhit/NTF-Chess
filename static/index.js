@@ -92,12 +92,16 @@ function updateGame(data, existingMatch = false, update = false) {
     if (gameDat && gameDat[ "game" ])
     {
         const fen = gameDat["game"]["board"]; 
+        // Moves have some luck in them, so the score comes from whoever made the move
+        altruism_score = gameDat["game"]["score"] ?? altruism_score;
         game.load(fen); // first, as setting up the board also tells the others its position
         if (!update) { 
             initializeBoard();
             showPlayers();
         }
         board.position(fen);
+        updateAltruismDisplay(altruism_score);
+        window.dispatchEvent( new CustomEvent( "ntf:score", { detail: altruism_score } ) );
         $status.html(gameDat["game"]["status"]);
         $fen.html(board);
         showRemoteGameOver(gameDat["game"]["status"]);
@@ -134,7 +138,6 @@ function showPlayers() {
 function showRemoteGameOver(status) {
     if (game.game_over()) { getStatusMessage(altruism_score) }
     else if (status.includes("won by altruism")) {
-        updateAltruismDisplay(status.includes("white won") ? WINNING_SCORE : -WINNING_SCORE)
         handleGameOver("a", status.includes("white won") ? "b" : "w", altruism_score)
     }
 }
@@ -318,7 +321,7 @@ function updateStatus ( altruism_score )
     if ( $pgn.length ) $pgn.html( game.pgn() ) // writing it out gets slower as the game goes on
     if ( isMultiplayer )
     {
-        socket.emit( "make_move", { status: status, board: game.fen() }, roomName)
+        socket.emit( "make_move", { status: status, board: game.fen(), score: altruism_score }, roomName)
         console.log( status, game.pgn() )
     }
 }
@@ -356,7 +359,7 @@ function showMoves ( square )
 
 function initializeBoard() {
     showBoard();
-    updateStatus();
+    updateStatus( altruism_score );
 }
 
 function showBoard() {
