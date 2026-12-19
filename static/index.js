@@ -1,8 +1,10 @@
 import { updateAltruismScore } from "./altruism.js";
 import { createBoard } from "./board.js";
+import { WINNING_SCORE, createMoveHints, moveLightning } from "./shared.js";
 
 let board = null
 const game = new Chess()
+const showMoves = createMoveHints( document.getElementById( "myBoard" ), game )
 let altruism_score = 0
 let gameDat = {}
 let socket = null
@@ -14,11 +16,6 @@ const $fen = $( "#fen" )
 const $pgn = $( "#pgn" )
 const modeBtn = document.getElementById( "mode_btn" );
 const altruismLightning = document.getElementById( "lightning" )
-// How far the lightning moves for each point, and how far it is from the middle when its outline
-// meets the circle around a king, which wins the game. Both are in --u, so in hundredths of the screen.
-const LIGHTNING_STEP = 3.6
-const LIGHTNING_REACH = 28.3
-const WINNING_SCORE = LIGHTNING_REACH / LIGHTNING_STEP
 const gameOverSubheading = document.getElementById( "game-over-subheading" )
 const darken_board = document.getElementById( "darken_board" )
 // The site is not always served from the domain root (e.g. on GitHub Pages)
@@ -100,7 +97,7 @@ function updateGame(data, existingMatch = false, update = false) {
             showPlayers();
         }
         board.position(fen);
-        updateAltruismDisplay(altruism_score);
+        moveLightning( altruismLightning, altruism_score );
         window.dispatchEvent( new CustomEvent( "ntf:score", { detail: altruism_score } ) );
         $status.html(gameDat["game"]["status"]);
         $fen.html(board);
@@ -190,7 +187,7 @@ function onMove ( source, target )
             delta: altruism_score - previous_score
         }
     } ) )
-    updateAltruismDisplay(altruism_score)
+    moveLightning( altruismLightning, altruism_score )
     updateStatus( altruism_score )
     console.log( altruism_score )
     // TODO: Show exact score upon hovering over lightning
@@ -198,14 +195,6 @@ function onMove ( source, target )
     // TODO: The piece of code above should be run at the beginning of a game to initialize the position of the lightning.
     // For now, the score is always 0 so it is redundant, but once the odds system is implemented this should be run at the beginning of every game.
     return game.fen()
-}
-
-function updateAltruismDisplay(altruism_score) 
-{
-    // Touches a king if the game is won, and leaves a gap that can be seen if it is only close
-    const won = Math.abs(altruism_score) >= WINNING_SCORE;
-    const distance = won ? LIGHTNING_REACH + 0.2 : Math.min(Math.abs(altruism_score) * LIGHTNING_STEP, LIGHTNING_REACH - 0.3);
-    altruismLightning.style.transform = `translateX(calc(-50% - ${Math.sign(altruism_score) * distance} * min(1vh , 1vw)))`;
 }
 
 function handleGameOver ( result, loser, altruism_score )
@@ -324,37 +313,6 @@ function updateStatus ( altruism_score )
         socket.emit( "make_move", { status: status, board: game.fen(), score: altruism_score }, roomName)
         console.log( status, game.pgn() )
     }
-}
-
-// Lit like stained glass
-const whiteSquareGrey = "radial-gradient(circle, #e8f0ff 0%, #9db9f2 55%, #6f92dc 100%)"
-const blackSquareGrey = "radial-gradient(circle, #6f92e6 0%, #2f53ad 60%, #1d3880 100%)"
-
-let greySquares = []
-
-function greySquare ( square )
-{
-    const element = document.querySelector( "#myBoard .square-" + square )
-    element.style.background = element.classList.contains( "black-3c85d" ) ? blackSquareGrey : whiteSquareGrey
-    greySquares.push( element )
-}
-
-// Highlights a square and the squares its piece can go to, instead of the previous ones
-function showMoves ( square )
-{
-    greySquares.forEach( ( element ) =>
-    {
-        element.style.background = ""
-        element.classList.remove( "movable" )
-    } )
-    greySquares = []
-    if ( !square ) return
-
-    const moves = game.moves( { square: square, verbose: true } )
-    if ( moves.length === 0 ) return
-    greySquare( square )
-    greySquares[ 0 ].classList.add( "movable" )
-    moves.forEach( ( move ) => greySquare( move.to ) )
 }
 
 function initializeBoard() {

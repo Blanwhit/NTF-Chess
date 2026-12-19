@@ -58,25 +58,25 @@ body
 }
 
 /* Squares of vellum and oxblood enamel */
-.main_board .white-1e1d7
+:is(.main_board, .puzzle-board) .white-1e1d7
 {
     color: #7c3419;
     background: linear-gradient(135deg, rgba(255, 246, 216, .5), rgba(176, 112, 44, .22)), var(--parchment, url("img/medieval/parchment.svg")) 0 0 / 512px #efd09a;
 }
 
-.main_board .black-3c85d
+:is(.main_board, .puzzle-board) .black-3c85d
 {
     color: #f0bd78;
     background: url("img/medieval/diaper.svg") center / 100% 100%, linear-gradient(135deg, #8d4022, #5d2212);
 }
 
-.main_board .square-55d63
+:is(.main_board, .puzzle-board) .square-55d63
 {
     box-shadow: inset 0 0 calc(.9 * var(--u)) rgba(56, 22, 4, .42);
 }
 
-.main_board .highlight1-32417,
-.main_board .highlight2-9c5d2
+:is(.main_board, .puzzle-board) .highlight1-32417,
+:is(.main_board, .puzzle-board) .highlight2-9c5d2
 {
     box-shadow: inset 0 0 0 3px var(--gold-bright), inset 0 0 18px rgba(var(--candle), .9);
 }
@@ -552,60 +552,91 @@ b
     text-align: right;
 }
 
-/* The puzzle, on a small copy of the board */
-.puzzle-board
+/* The puzzle: a small copy of the bar and the board. In it, --u is an 80th of its own width. */
+.puzzle
 {
     position: relative; /* above the shadow of the fold */
-    display: grid;
-    grid-template: repeat(8, 1fr) / repeat(8, 1fr);
-    box-sizing: border-box;
+    container-type: inline-size;
     width: min(100%, 29rem);
+    margin: 1.4rem auto 1.3rem;
+    text-align: center;
+    font-size: 1.7rem;
+    line-height: 1.15;
+}
+
+.puzzle > *
+{
+    --u: 1.25cqw;
+}
+
+.puzzle-bar
+{
+    position: relative;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    width: 100%;
+    transform: none;
+}
+
+.puzzle-score
+{
+    margin: .3em 0 .55em;
+}
+
+.puzzle-board
+{
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
     aspect-ratio: 1;
-    margin: .4rem auto 1.3rem;
-    border: 4px solid #4a2510;
+    border: 2px solid #4a2510;
     outline: 1px solid var(--gold);
-    background: repeating-conic-gradient(#7d3a1e 0 25%, #f0d5a2 0 50%) 0 0 / 25% 25%;
+    background: #4a2510;
     box-shadow: 0 3px 9px rgba(40, 16, 2, .55);
 }
 
-.puzzle-board img
+.puzzle-board .board-b72b1
 {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    filter: drop-shadow(0 1px 1px rgba(30, 10, 0, .6));
+    flex: none;
+    border: 0;
+    border-radius: 0;
+    text-align: left;
 }
 
-.ranks,
-.files
+.puzzle-board .notation-322f9
 {
-    display: grid;
     font-size: 1.1rem;
     line-height: 1;
-    color: #7c3419;
 }
 
-.ranks
+.puzzle-board.holding { z-index: 3; }
+.puzzle-board.holding .board-b72b1 { cursor: none; }
+
+.puzzle-message
 {
-    grid-area: 1 / 1 / 9 / 2;
-    grid-template-rows: repeat(8, 1fr);
-    padding: 1px 2px;
+    min-height: 2.3em;
+    margin-top: .6em;
 }
 
-.files
+.puzzle-restart
 {
-    grid-area: 8 / 1 / 9 / 9;
-    grid-template-columns: repeat(8, 1fr);
-    align-items: end;
-    text-align: right;
-    padding: 1px 2px;
+    padding: 0 .2em;
+    font: inherit;
+    color: var(--lapis);
+    text-decoration: underline var(--gold) 2px;
+    text-underline-offset: 3px;
+    background: none;
+    border: 0;
+    cursor: pointer;
 }
 
-.ranks i:nth-child(even),
-.files i:nth-child(odd)
+.puzzle-restart:focus-visible
 {
-    color: #f0bd78;
+    outline: 3px solid var(--lapis);
 }
 
 .solution

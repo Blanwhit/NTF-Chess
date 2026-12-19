@@ -1,6 +1,8 @@
 // Contains singleplayer altruism score logic
 
-export function updateAltruismScore ( move, game, altruism_score )
+// Multiplies the points by a random number between 0.75 and 1.25, unless another one is given.
+// This adjusts for realistic altruism sometimes being less or more effective than planned
+export function updateAltruismScore ( move, game, altruism_score, luck = 0.75 + Math.random() / 2 )
 {
     var new_score = 0 // The score that gets added to the altruism bar
 
@@ -69,9 +71,7 @@ export function updateAltruismScore ( move, game, altruism_score )
     }
 
 
-    // Multiply new score by a random number between 0.75 and 1.25
-    // This adjusts for realistic altruism sometimes being less or more effective than planned
-    new_score = new_score * ( 0.75 + Math.random() / 2 )
+    new_score = new_score * luck
 
     // Return new altruism bar score
     return ( altruism_score + new_score )
