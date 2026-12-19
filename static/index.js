@@ -14,6 +14,11 @@ const $fen = $( "#fen" )
 const $pgn = $( "#pgn" )
 const modeBtn = document.getElementById( "mode_btn" );
 const altruismLightning = document.getElementById( "lightning" )
+// How far the lightning moves for each point, and how far it is from the middle when its outline
+// meets the circle around a king, which wins the game. Both are in --u, so in hundredths of the screen.
+const LIGHTNING_STEP = 3.6
+const LIGHTNING_REACH = 28.3
+const WINNING_SCORE = LIGHTNING_REACH / LIGHTNING_STEP
 const gameOverSubheading = document.getElementById( "game-over-subheading" )
 const darken_board = document.getElementById( "darken_board" )
 // The site is not always served from the domain root (e.g. on GitHub Pages)
@@ -129,6 +134,7 @@ function showPlayers() {
 function showRemoteGameOver(status) {
     if (game.game_over()) { getStatusMessage(altruism_score) }
     else if (status.includes("won by altruism")) {
+        updateAltruismDisplay(status.includes("white won") ? WINNING_SCORE : -WINNING_SCORE)
         handleGameOver("a", status.includes("white won") ? "b" : "w", altruism_score)
     }
 }
@@ -193,9 +199,10 @@ function onMove ( source, target )
 
 function updateAltruismDisplay(altruism_score) 
 {
-    let adjustment = altruism_score;
-    adjustment = Math.max(-10, Math.min(10, adjustment));
-    altruismLightning.style.transform = `translateX(calc(-50% - ${adjustment * 3.6} * min(1vh , 1vw)))`;
+    // Touches a king if the game is won, and leaves a gap that can be seen if it is only close
+    const won = Math.abs(altruism_score) >= WINNING_SCORE;
+    const distance = won ? LIGHTNING_REACH + 0.2 : Math.min(Math.abs(altruism_score) * LIGHTNING_STEP, LIGHTNING_REACH - 0.3);
+    altruismLightning.style.transform = `translateX(calc(-50% - ${Math.sign(altruism_score) * distance} * min(1vh , 1vw)))`;
 }
 
 function handleGameOver ( result, loser, altruism_score )
@@ -272,10 +279,10 @@ function getStatusMessage(altruism_score)
     }
 
     // win by altruism?
-    else if ( 10 <= altruism_score || -10 >= altruism_score ) 
+    else if ( Math.abs( altruism_score ) >= WINNING_SCORE )
     {
         console.log( 'test' )
-        if ( altruism_score >= 10 )
+        if ( altruism_score > 0 )
         {
             status = "Game over, white won by altruism"
             handleGameOver( "a", "b", altruism_score )

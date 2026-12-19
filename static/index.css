@@ -327,7 +327,14 @@ body
     top: var(--bar-top);
     height: calc(10.4 * var(--u));
     transform: translateX(-50%);
-    transition: transform 550ms cubic-bezier(.25, 1.35, .45, 1);
+    transition: transform 550ms cubic-bezier(.25, 1, .45, 1); /* never past its target, which may be a king */
+}
+
+/* Behind the kings, which come after it */
+.altruism_bar .lightning
+{
+    z-index: auto;
+    top: 0;
 }
 
 .lightning img
